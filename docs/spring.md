@@ -6,7 +6,8 @@
 
 | Maven 좌표 | 배포 BOM | 다음 배포 후보 | 동작 |
 | --- | --- | --- | --- |
-| `run.iknow.back:iknow-back-bom` | 1.1.0 | 1.2.0 | 네 라이브러리의 버전을 1.2.0으로 맞춥니다. 1.2.0은 소스의 후보이며 Nexus에는 1.1.0까지 배포됐습니다. |
+| `run.iknow.back:iknow-back-bom` | 1.1.0 | 1.2.0 | 다섯 라이브러리의 버전을 1.2.0으로 맞춥니다. 1.2.0은 소스의 후보이며 Nexus에는 1.1.0까지 배포됐습니다. |
+| `run.iknow.back:iknow-back-pagination` | 미포함 | 1.2.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
 | `run.iknow.back:iknow-back-clock` | 1.1.0 | 1.2.0 | `iknow.clock.enabled=true`이면 `java.time.Clock` 빈을 제공합니다. 서비스가 등록한 시계가 우선합니다. 기본 시간대는 UTC이며 `iknow.clock.zone=Asia/Seoul`처럼 변경할 수 있습니다. |
 | `run.iknow.back:iknow-back-security-headers` | 1.1.0 | 1.2.0 | 서블릿 앱에서 `iknow.security-headers.enabled=true`이면 응답에 `X-Content-Type-Options: nosniff`와 `X-Frame-Options: DENY`를 설정합니다. 서비스가 `iknowSecurityHeaders`라는 빈을 제공하면 그 빈을 사용합니다. |
 | `run.iknow.back:iknow-back-actuator` | 1.1.0 | 1.2.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |

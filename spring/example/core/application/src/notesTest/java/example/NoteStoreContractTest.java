@@ -14,6 +14,8 @@ import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.transaction.support.TransactionTemplate;
+import run.iknow.back.pagination.PageRequest;
+import run.iknow.back.pagination.Slice;
 
 class NoteStoreContractTest {
     private ConfigurableApplicationContext app;
@@ -61,5 +63,29 @@ class NoteStoreContractTest {
             status.setRollbackOnly();
         });
         assertEquals(Optional.empty(), store.findById(pending.id()));
+    }
+
+    @Test
+    void pagesByNumberAndExclusiveCursor() {
+        var topic = "editor's % pick";
+        var first = new Note(10, topic);
+        var second = new Note(30, topic);
+        var third = new Note(50, topic);
+        var fourth = new Note(60, topic);
+        List.of(fourth, second, new Note(20, "other"), first, third).forEach(store::save);
+
+        var start = store.pageByTopic(topic, PageRequest.numbered(1, 2));
+        assertEquals(new Slice<>(List.of(first, second), true), start);
+        var cursor = start.nextCursor(Note::id).orElseThrow();
+        assertEquals(second.id(), cursor);
+        var last = store.pageByTopic(topic, PageRequest.after(cursor, 2));
+        assertEquals(new Slice<>(List.of(third, fourth), false), last);
+        assertEquals(last, store.pageByTopic(topic, PageRequest.numbered(2, 2)));
+        assertTrue(last.nextCursor(Note::id).isEmpty());
+        assertEquals(new Slice<>(List.of(), false), store.pageByTopic(topic, PageRequest.numbered(3, 2)));
+        assertEquals(new Slice<>(List.of(fourth), false), store.pageByTopic(topic, PageRequest.after(55L, 2)));
+        assertTrue(store.pageByTopic("%", PageRequest.numbered(1, 1)).items().isEmpty());
+        store.save(new Note(15, topic));
+        assertEquals(last, store.pageByTopic(topic, PageRequest.after(cursor, 2)));
     }
 }
