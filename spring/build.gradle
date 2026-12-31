@@ -16,6 +16,7 @@ subprojects {
         dependencies.constraints {
             api project(':iknow-back-actuator')
             api project(':iknow-back-clock')
+            api project(':iknow-back-pagination')
             api project(':iknow-back-security-headers')
             api project(':iknow-back-web-mvc')
         }
@@ -30,7 +31,14 @@ subprojects {
             toolchain.languageVersion = JavaLanguageVersion.of(17)
             withSourcesJar()
         }
-        dependencies {
+        if (name == 'iknow-back-pagination') {
+            dependencies {
+                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+                testImplementation 'org.junit.jupiter:junit-jupiter'
+                testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+            }
+            tasks.named('test') { useJUnitPlatform() }
+        } else dependencies {
             compileOnly platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
             compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
         }

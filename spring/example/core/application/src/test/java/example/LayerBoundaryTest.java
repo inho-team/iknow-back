@@ -37,7 +37,7 @@ class LayerBoundaryTest {
                     "example.*jdbc.."));
 
     @Test
-    void domainUsesOnlyJdkAndDomain() {
+    void domainUsesOnlyJdkDomainAndPagination() {
         classes()
                 .that()
                 .resideInAPackage("example.domain..")
@@ -45,7 +45,7 @@ class LayerBoundaryTest {
                 .doNotHaveSimpleName("package-info")
                 .should()
                 .onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", "example.domain..")
+                .resideInAnyPackage("java..", "example.domain..", "run.iknow.back.pagination")
                 .check(MAIN);
     }
 

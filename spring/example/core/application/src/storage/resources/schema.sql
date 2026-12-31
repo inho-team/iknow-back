@@ -2,6 +2,7 @@ CREATE TABLE example_note (
     id BIGINT PRIMARY KEY,
     topic VARCHAR(255) NOT NULL
 );
+CREATE INDEX example_note_topic_id ON example_note (topic, id);
 
 CREATE TABLE workflow_token (
     token_hash VARCHAR(64) PRIMARY KEY,

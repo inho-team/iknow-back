@@ -3,6 +3,27 @@ iknow-back-clock property iknow.clock.enabled
 iknow-back-clock property iknow.clock.zone
 iknow-back-clock public class run.iknow.back.clock.ClockAutoConfiguration
 iknow-back-clock run.iknow.back.clock.ClockAutoConfiguration public run.iknow.back.clock.ClockAutoConfiguration();
+iknow-back-pagination public final class run.iknow.back.pagination.PageRequest<K extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination public final class run.iknow.back.pagination.Slice<T extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination run.iknow.back.pagination.PageRequest public <T extends java.lang.Object> run.iknow.back.pagination.Slice<T> slice(java.util.List<T>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int fetchLimit();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int offset();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int size();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public java.util.Optional<K> after();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public run.iknow.back.pagination.PageRequest(int, int, java.util.Optional<K>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> after(K, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> numbered(int, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static final int MAX_SIZE = 100;
+iknow-back-pagination run.iknow.back.pagination.Slice public <K extends java.lang.Object> java.util.Optional<K> nextCursor(java.util.function.Function<? super T, ? extends K>);
+iknow-back-pagination run.iknow.back.pagination.Slice public boolean hasNext();
+iknow-back-pagination run.iknow.back.pagination.Slice public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.Slice public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.Slice public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.Slice public java.util.List<T> items();
+iknow-back-pagination run.iknow.back.pagination.Slice public run.iknow.back.pagination.Slice(java.util.List<T>, boolean);
 iknow-back-security-headers auto run.iknow.back.headers.SecurityHeadersAutoConfiguration
 iknow-back-security-headers property iknow.security-headers.enabled
 iknow-back-security-headers public class run.iknow.back.headers.SecurityHeadersAutoConfiguration
@@ -51,5 +72,6 @@ iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplication
 iknow-back-web-mvc run.iknow.back.web.WebMvcStandardsAutoConfiguration public run.iknow.back.web.WebMvcStandardsAutoConfiguration();
 module iknow-back-actuator
 module iknow-back-clock
+module iknow-back-pagination
 module iknow-back-security-headers
 module iknow-back-web-mvc

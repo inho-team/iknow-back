@@ -3,6 +3,7 @@
 ## 미출시 · 1.2.0 후보
 
 ### 추가
+- `iknow-back-pagination`으로 페이지 번호와 커서 기반 조회를 지원합니다. JDBC, MyBatis, JPA 예제에 같은 조회 계약을 적용했습니다.
 - 독립 예제에서 `-Pstorage=jdbc`로 Spring JDBC 저장 모듈을 선택할 수 있습니다.
 - Web MVC 오류 계약, 요청 ID 로그 연결과 JSON 상한을 제공합니다.
 - API용 CSP, Referrer-Policy, HTTPS용 HSTS를 추가합니다.

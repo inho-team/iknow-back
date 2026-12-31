@@ -5,7 +5,7 @@ QAID 연동 프로젝트의 `settings.gradle`과 각 모듈의 의존성 선언�
 | 디렉터리 | 책임과 의존 방향 |
 | --- | --- |
 | `core/application` | Spring Boot를 시작하고 HTTP 요청과 설정을 처리합니다. 도메인을 호출하고 사용할 어댑터를 조립합니다. 실행 가능한 JAR은 이 모듈에서 만듭니다. |
-| `core/domain` | 업무 모델과 서비스가 필요로 하는 포트 인터페이스를 둡니다. 예제의 상태 모델, 메모 레코드 `Note`, 저장 포트 `NoteStore`는 JDK 타입만 사용합니다. |
+| `core/domain` | 업무 모델과 서비스가 필요로 하는 포트 인터페이스를 둡니다. JDK 타입을 사용하며 메모 기능을 켜면 `NoteStore`가 [공통 페이징 타입](pagination.md)도 사용합니다. |
 | `client/<연동 대상>` | 외부 시스템을 호출할 때 모듈을 추가합니다. 연동용 포트는 도메인이 정의하고 어댑터가 구현합니다. |
 | `storage/<저장 방식>` | `storage/jdbc`에는 Spring의 `JdbcTemplate`으로 작성한 SQL을 두고, `storage/mybatis`에는 SQL 매퍼를 두고, `storage/jpa`에는 엔티티와 Querydsl 쿼리를 둡니다. 세 모듈은 각각 `core/domain`의 저장 포트를 구현합니다. |
 | `spring/support` (라이브러리 저장소) | 여러 서비스가 공유하는 시계와 보안 헤더의 소스를 둡니다. 소비 서비스는 필요한 라이브러리만 선택합니다. |
@@ -39,7 +39,7 @@ JDBC, MyBatis, JPA에서는 네 기능이 기본으로 포함됩니다. 아래 �
 
 각 업무 모듈은 `shared`의 공통 인터페이스만 사용합니다. 각 `*-jdbc` 모듈은 해당 업무 모듈과 공통 `jdbc`·`shared`에만 의존합니다. `shared`에는 토큰 조회와 조직 접근 권한 인터페이스, 요청 제한 정책이 있습니다. `jdbc`는 토큰 검증용 조회, 공통 항목 저장, 요청량 집계와 만료 데이터 정리를 담당합니다. 네 기능을 모두 끄면 두 공통 업무 모듈도 빠집니다.
 
-새 서비스에 필요한 소스만 복사하려면 `spring/example/gradle.properties`에 제외할 기능을 `withAccounts=false`처럼 기록합니다. 이때는 `-P`를 붙이지 않습니다. [settings.gradle](../spring/example/settings.gradle)이 꺼진 기능을 Gradle 프로젝트에서 제외하므로 `features/account`와 `features/account-jdbc`를 복사하지 않아도 됩니다. 다른 기능도 같은 규칙을 따릅니다. 메모를 끄면 `core/domain`과 두 저장 어댑터의 `src/notes`, `core/application/src/notesTest`도 생략할 수 있습니다. 다시 켜려면 생략한 소스도 복원합니다.
+새 서비스에 필요한 소스만 복사하려면 `spring/example/gradle.properties`에 제외할 기능을 `withAccounts=false`처럼 기록합니다. 이때는 `-P`를 붙이지 않습니다. [settings.gradle](../spring/example/settings.gradle)이 꺼진 기능을 Gradle 프로젝트에서 제외하므로 `features/account`와 `features/account-jdbc`를 복사하지 않아도 됩니다. 다른 기능도 같은 규칙을 따릅니다. 메모를 끄면 `core/domain`과 세 저장 어댑터의 `src/notes`, `core/application/src/notesTest`도 생략할 수 있습니다. 다시 켜려면 생략한 소스도 복원합니다.
 
 기능 선택은 기존 테이블과 데이터를 삭제하지 않습니다. DB 스키마와 마이그레이션은 모든 조합에서 동일합니다. [외부 토큰 및 업무 API 설정](workflows.md)
 

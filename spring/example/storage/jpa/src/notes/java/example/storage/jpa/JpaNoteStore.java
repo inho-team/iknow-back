@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import run.iknow.back.pagination.PageRequest;
+import run.iknow.back.pagination.Slice;
 
 @Repository
 @Transactional(readOnly = true)
@@ -38,5 +40,16 @@ public class JpaNoteStore implements NoteStore {
         return queries.selectFrom(note).where(note.topic.eq(topic)).orderBy(note.id.asc()).fetch().stream()
                 .map(NoteEntity::toDomain)
                 .toList();
+    }
+
+    @Override
+    public Slice<Note> pageByTopic(String topic, PageRequest<Long> request) {
+        var note = QNoteEntity.noteEntity;
+        var query = queries.selectFrom(note).where(note.topic.eq(topic));
+        request.after().ifPresent(key -> query.where(note.id.gt(key)));
+        var rows = query.orderBy(note.id.asc()).offset(request.offset()).limit(request.fetchLimit()).fetch().stream()
+                .map(NoteEntity::toDomain)
+                .toList();
+        return request.slice(rows);
     }
 }
