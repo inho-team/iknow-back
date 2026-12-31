@@ -44,7 +44,7 @@ rows = []
 rejected = []
 smoke = sys.argv[1:] == ["--smoke"]
 prefix = "smoke-" if smoke else ""
-for storage in (["smoke"] if smoke else ["mybatis", "jpa"]):
+for storage in (["smoke"] if smoke else ["jdbc", "mybatis", "jpa"]):
     inventory = (reports / ("smoke.tsv" if smoke else f"runtime-{storage}.tsv")).read_text(encoding="utf8").splitlines()
     if not inventory:
         sys.exit("Empty runtime inventory for " + storage)

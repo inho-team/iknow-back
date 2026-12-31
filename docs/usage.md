@@ -14,7 +14,7 @@ JDK 17을 준비한 후 저장소 루트에서 실행합니다.
 java -jar spring/example/core/application/build/libs/application.jar --server.address=127.0.0.1 --server.port=3100
 ```
 
-위 명령으로 실행하면 Next.js 예제의 기본 백엔드 주소인 `http://127.0.0.1:3100`에서 응답합니다. 저장소가 필요한 예제에는 `-Pstorage=mybatis` 또는 `-Pstorage=jpa`를 지정합니다. [독립 소비 검사](development.md)
+위 명령으로 실행하면 Next.js 예제의 기본 백엔드 주소인 `http://127.0.0.1:3100`에서 응답합니다. 저장소가 필요한 예제에는 `-Pstorage=jdbc`, `-Pstorage=mybatis` 또는 `-Pstorage=jpa`를 지정합니다. [독립 소비 검사](development.md)
 
 ## 공통 기능 추가
 

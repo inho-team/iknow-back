@@ -6,8 +6,8 @@ plugins {
 application { mainClass = 'example.ExampleApplication' }
 
 def storage = providers.gradleProperty('storage').getOrElse('none')
-if (!(storage in ['none', 'mybatis', 'jpa'])) {
-    throw new GradleException("Unknown storage '${storage}'. Use none, mybatis or jpa.")
+if (!(storage in ['none', 'jdbc', 'mybatis', 'jpa'])) {
+    throw new GradleException("Unknown storage '${storage}'. Use none, jdbc, mybatis or jpa.")
 }
 def selected = rootProject.workflowFeatures.findAll { name, enabled -> storage != 'none' && enabled }.keySet()
 def fullWorkflows = selected.size() == rootProject.workflowFeatures.size()
