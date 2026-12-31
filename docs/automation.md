@@ -4,7 +4,7 @@
 
 JDK 17로 [개발 기준](development.md)의 두 명령을 실행합니다. 소비 예제는 `spring/example/gradle.properties`의 iknowStandardVersion으로 BOM과 run.iknow.back.java-conventions 플러그인을 함께 선택합니다. 플러그인이 각 Java 모듈에 -Xlint:all과 -Werror를 설정합니다. 두 모듈의 버전이 어긋나지 않도록 생산자 버전도 `./spring/test-candidate.sh`로 대조합니다. 이미 배포한 버전의 내용은 바꾸지 않습니다.
 
-다음 버전을 만들 때만 `python3 tools/version.py 1.3.0`처럼 현재보다 높은 정식 버전을 지정합니다. 같은 PR에 [안내 템플릿](upgrading/0000-template.md)을 복사해 docs/upgrading/버전.md를 작성한다. 두 설정을 함께 커밋하고 새 체크아웃에서 후보를 다시 만듭니다. 이전 버전의 파일을 제외하려면 `./spring/checksums.sh`를 사용합니다.
+다음 버전을 만들 때만 `python3 tools/version.py 1.4.0`처럼 현재보다 높은 정식 버전을 지정합니다. 같은 PR에 [안내 템플릿](upgrading/0000-template.md)을 복사해 docs/upgrading/버전.md를 작성한다. 두 설정을 함께 커밋하고 새 체크아웃에서 후보를 다시 만듭니다. 이전 버전의 파일을 제외하려면 `./spring/checksums.sh`를 사용합니다.
 
 ## CI와 릴리스
 

@@ -1,0 +1,77 @@
+iknow-back-clock auto run.iknow.back.clock.ClockAutoConfiguration
+iknow-back-clock property iknow.clock.enabled
+iknow-back-clock property iknow.clock.zone
+iknow-back-clock public class run.iknow.back.clock.ClockAutoConfiguration
+iknow-back-clock run.iknow.back.clock.ClockAutoConfiguration public run.iknow.back.clock.ClockAutoConfiguration();
+iknow-back-pagination public final class run.iknow.back.pagination.PageRequest<K extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination public final class run.iknow.back.pagination.Slice<T extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination run.iknow.back.pagination.PageRequest public <T extends java.lang.Object> run.iknow.back.pagination.Slice<T> slice(java.util.List<T>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int fetchLimit();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int offset();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int size();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public java.util.Optional<K> after();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public run.iknow.back.pagination.PageRequest(int, int, java.util.Optional<K>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> after(K, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> numbered(int, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static final int MAX_SIZE = 100;
+iknow-back-pagination run.iknow.back.pagination.Slice public <K extends java.lang.Object> java.util.Optional<K> nextCursor(java.util.function.Function<? super T, ? extends K>);
+iknow-back-pagination run.iknow.back.pagination.Slice public boolean hasNext();
+iknow-back-pagination run.iknow.back.pagination.Slice public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.Slice public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.Slice public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.Slice public java.util.List<T> items();
+iknow-back-pagination run.iknow.back.pagination.Slice public run.iknow.back.pagination.Slice(java.util.List<T>, boolean);
+iknow-back-security-headers auto run.iknow.back.headers.SecurityHeadersAutoConfiguration
+iknow-back-security-headers property iknow.security-headers.enabled
+iknow-back-security-headers public class run.iknow.back.headers.SecurityHeadersAutoConfiguration
+iknow-back-security-headers run.iknow.back.headers.SecurityHeadersAutoConfiguration public run.iknow.back.headers.SecurityHeadersAutoConfiguration();
+iknow-back-web-mvc auto run.iknow.back.web.WebMvcStandardsAutoConfiguration
+iknow-back-web-mvc property iknow.json-limit.bytes
+iknow-back-web-mvc property iknow.json-limit.enabled
+iknow-back-web-mvc property iknow.problem-details.enabled
+iknow-back-web-mvc property iknow.request-id.enabled
+iknow-back-web-mvc property iknow.request-id.trust-incoming
+iknow-back-web-mvc public class run.iknow.back.web.ApiException extends java.lang.RuntimeException
+iknow-back-web-mvc public class run.iknow.back.web.ProblemDetailsHandler extends org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+iknow-back-web-mvc public class run.iknow.back.web.RequestIdFilter extends org.springframework.web.filter.OncePerRequestFilter implements org.springframework.core.Ordered
+iknow-back-web-mvc public class run.iknow.back.web.WebMvcStandardsAutoConfiguration
+iknow-back-web-mvc public final class run.iknow.back.web.ProblemDetailsHandler$ProblemField extends java.lang.Record
+iknow-back-web-mvc public final class run.iknow.back.web.RequestIdLogging extends java.lang.Object implements org.springframework.context.ApplicationListener<org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent>, org.springframework.core.Ordered
+iknow-back-web-mvc run.iknow.back.web.ApiException public int status();
+iknow-back-web-mvc run.iknow.back.web.ApiException public java.lang.String code();
+iknow-back-web-mvc run.iknow.back.web.ApiException public run.iknow.back.web.ApiException(int, java.lang.String, java.lang.String);
+iknow-back-web-mvc run.iknow.back.web.ApiException public run.iknow.back.web.ApiException(int, java.lang.String, java.lang.String, java.lang.Throwable);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleExceptionInternal(java.lang.Exception, java.lang.Object, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleHandlerMethodValidationException(org.springframework.web.method.annotation.HandlerMethodValidationException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleMethodArgumentNotValid(org.springframework.web.bind.MethodArgumentNotValidException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public org.springframework.http.ResponseEntity<java.lang.Object> handleApiException(run.iknow.back.web.ApiException, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public org.springframework.http.ResponseEntity<java.lang.Object> handleUnexpected(java.lang.Exception, org.springframework.web.context.request.WebRequest) throws java.lang.Exception;
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public run.iknow.back.web.ProblemDetailsHandler();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public static final java.lang.String INTERNAL_ERROR = "INTERNAL_ERROR";
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public static final java.lang.String VALIDATION_FAILED = "VALIDATION_FAILED";
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final boolean equals(java.lang.Object);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final int hashCode();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final java.lang.String toString();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String code();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String field();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String message();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public run.iknow.back.web.ProblemDetailsHandler$ProblemField(java.lang.String, java.lang.String, java.lang.String);
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, jakarta.servlet.FilterChain) throws jakarta.servlet.ServletException, java.io.IOException;
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public int getOrder();
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public run.iknow.back.web.RequestIdFilter(boolean);
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String ATTRIBUTE;
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String HEADER = "X-Request-Id";
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String MDC_KEY = "requestId";
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public int getOrder();
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public run.iknow.back.web.RequestIdLogging();
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent);
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.context.ApplicationEvent);
+iknow-back-web-mvc run.iknow.back.web.WebMvcStandardsAutoConfiguration public run.iknow.back.web.WebMvcStandardsAutoConfiguration();
+module iknow-back-actuator
+module iknow-back-clock
+module iknow-back-pagination
+module iknow-back-security-headers
+module iknow-back-web-mvc

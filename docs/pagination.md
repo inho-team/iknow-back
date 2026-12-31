@@ -1,8 +1,9 @@
 # JDBC, MyBatis, JPA에서 같은 방식으로 목록을 조회하는 방법
 
-`iknow-back-pagination`은 JDK 17만으로 동작합니다. [1.3.0 후보 저장소](spring.md)를 사용한다면 서비스에 다음 의존성을 추가합니다. 공통 요청과 결과를 다른 모듈의 공개 인터페이스에 노출할 때는 [예제 도메인](../spring/example/core/domain/build.gradle)처럼 `api`로 선언합니다.
+`iknow-back-pagination`은 JDK 17만으로 동작합니다. [Maven Central의 1.3.0 모듈](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-pagination/1.3.0/)을 사용하려면 다음 설정을 추가합니다. 공통 요청과 결과를 다른 모듈의 공개 인터페이스에 노출할 때는 [예제 도메인](../spring/example/core/domain/build.gradle)처럼 `api`로 선언합니다.
 
 ```groovy
+repositories { mavenCentral() }
 dependencies {
     implementation platform('run.iknow.back:iknow-back-bom:1.3.0')
     implementation 'run.iknow.back:iknow-back-pagination'

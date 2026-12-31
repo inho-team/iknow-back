@@ -4,7 +4,7 @@
 
 소비 서비스는 필요한 모듈을 의존성에 추가합니다. BOM은 아래 라이브러리의 버전만 관리합니다. Spring Boot 버전과 웹 서버는 소비 서비스가 선택합니다.
 
-| Maven 좌표 | 배포 BOM | 다음 배포 후보 | 동작 |
+| Maven 좌표 | 이전 배포 | 현재 배포 | 동작 |
 | --- | --- | --- | --- |
 | `run.iknow.back:iknow-back-bom` | 1.2.0 | 1.3.0 | 다섯 라이브러리의 버전을 1.3.0으로 맞춥니다. Maven Central의 기존 1.2.0 BOM에는 페이징 모듈이 없습니다. |
 | `run.iknow.back:iknow-back-pagination` | 미포함 | 1.3.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
@@ -73,14 +73,14 @@ management.endpoint.health.show-components=never
 
 ## 후보 버전 검증
 
-BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.3.0 후보의 체크섬 기준은 발행을 결정할 때 깨끗한 체크아웃 두 곳에서 재현해 `SHA256SUMS-1.3.0`으로 추가합니다. 버전별로 다음 SHA-256 기준을 사용합니다. [Maven Central 배포 절차](central.md)를 참고합니다.
+BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.3.0은 별도 빌드 두 곳과 Maven Central에서 받은 파일의 체크섬을 비교했습니다. 버전별로 다음 SHA-256 기준을 사용합니다. [Maven Central 배포 절차](central.md)를 참고합니다.
 
 | 버전 | 체크섬 기준 | 검증 대상 |
 | --- | --- | --- |
 | `1.0.0` | [SHA256SUMS](../spring/SHA256SUMS) | 기존 BOM과 라이브러리 두 개에서 생성한 발행 파일 10개를 검증합니다. |
 | `1.1.0` | [SHA256SUMS-1.1.0](../spring/SHA256SUMS-1.1.0) | Actuator를 포함한 BOM과 라이브러리 세 개에서 생성한 후보 파일 14개를 검증합니다. |
-
-1.2.0의 배포 파일은 [SHA256SUMS-1.2.0](../spring/SHA256SUMS-1.2.0)으로 검증합니다.
+| `1.2.0` | [SHA256SUMS-1.2.0](../spring/SHA256SUMS-1.2.0) | 공개 파일 28개를 검증합니다. |
+| `1.3.0` | [SHA256SUMS-1.3.0](../spring/SHA256SUMS-1.3.0) | 페이징 모듈을 포함한 공개 파일 33개를 검증합니다. |
 
 ```sh
 JAVA_HOME="$(/usr/libexec/java_home -v 17)" \
@@ -109,7 +109,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 "$SSH_USER@$SSH_HOST"
 ```
 
-현재 예제에는 1.3.0 플러그인이 필요합니다. 공개 전에는 로컬 후보를 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
+현재 예제에는 1.3.0 플러그인이 필요합니다. 공개 버전은 `-PiknowRepository=https://repo.maven.apache.org/maven2`로 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
 
 ```sh
 export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
