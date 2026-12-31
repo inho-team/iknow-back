@@ -6,14 +6,14 @@
 
 | Maven 좌표 | 배포 BOM | 다음 배포 후보 | 동작 |
 | --- | --- | --- | --- |
-| `run.iknow.back:iknow-back-bom` | 1.1.0 | 1.2.0 | 다섯 라이브러리의 버전을 1.2.0으로 맞춥니다. 1.2.0은 소스의 후보이며 Nexus에는 1.1.0까지 배포됐습니다. |
-| `run.iknow.back:iknow-back-pagination` | 미포함 | 1.2.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
-| `run.iknow.back:iknow-back-clock` | 1.1.0 | 1.2.0 | `iknow.clock.enabled=true`이면 `java.time.Clock` 빈을 제공합니다. 서비스가 등록한 시계가 우선합니다. 기본 시간대는 UTC이며 `iknow.clock.zone=Asia/Seoul`처럼 변경할 수 있습니다. |
-| `run.iknow.back:iknow-back-security-headers` | 1.1.0 | 1.2.0 | 서블릿 앱에서 `iknow.security-headers.enabled=true`이면 응답에 `X-Content-Type-Options: nosniff`와 `X-Frame-Options: DENY`를 설정합니다. 서비스가 `iknowSecurityHeaders`라는 빈을 제공하면 그 빈을 사용합니다. |
-| `run.iknow.back:iknow-back-actuator` | 1.1.0 | 1.2.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |
-| `run.iknow.back:iknow-back-web-mvc` | 미제공 | 1.2.0 | Spring MVC 앱에서 `iknow.problem-details.enabled=true`이면 오류를 RFC 9457 문제 응답으로 씁니다. `iknow.request-id.enabled=true`이면 요청마다 `X-Request-Id`를 정하고 로그의 MDC `requestId`에 넣습니다. [오류 응답과 요청 ID](#오류-응답과-요청-id) |
+| `run.iknow.back:iknow-back-bom` | 1.2.0 | 1.3.0 | 다섯 라이브러리의 버전을 1.3.0으로 맞춥니다. Maven Central의 기존 1.2.0 BOM에는 페이징 모듈이 없습니다. |
+| `run.iknow.back:iknow-back-pagination` | 미포함 | 1.3.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
+| `run.iknow.back:iknow-back-clock` | 1.2.0 | 1.3.0 | `iknow.clock.enabled=true`이면 `java.time.Clock` 빈을 제공합니다. 서비스가 등록한 시계가 우선합니다. 기본 시간대는 UTC이며 `iknow.clock.zone=Asia/Seoul`처럼 변경할 수 있습니다. |
+| `run.iknow.back:iknow-back-security-headers` | 1.2.0 | 1.3.0 | 서블릿 앱에서 `iknow.security-headers.enabled=true`이면 응답에 `X-Content-Type-Options: nosniff`와 `X-Frame-Options: DENY`를 설정합니다. 서비스가 `iknowSecurityHeaders`라는 빈을 제공하면 그 빈을 사용합니다. |
+| `run.iknow.back:iknow-back-actuator` | 1.2.0 | 1.3.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |
+| `run.iknow.back:iknow-back-web-mvc` | 1.2.0 | 1.3.0 | Spring MVC 앱에서 `iknow.problem-details.enabled=true`이면 오류를 RFC 9457 문제 응답으로 씁니다. `iknow.request-id.enabled=true`이면 요청마다 `X-Request-Id`를 정하고 로그의 MDC `requestId`에 넣습니다. [오류 응답과 요청 ID](#오류-응답과-요청-id) |
 
-[1.2.0 업그레이드 안내](upgrading/1.2.0.md)
+[1.3.0 업그레이드 안내](upgrading/1.3.0.md)
 
 시계와 응답 헤더 속성은 기본적으로 꺼져 있습니다. 응답 헤더는 인증이나 인가를 수행하지 않습니다. 소비 앱은 서비스의 보안 정책과 공개 경로를 직접 정의합니다. 이 저장소의 독립 예제는 두 모듈을 Maven 좌표로 가져오며, 모든 설정 조합에서 `GET /health`에 HTTP 200과 JSON `{"status":"ok"}`를 반환합니다. [소비 예제](../spring/example/core/application/build.gradle)
 
@@ -73,14 +73,14 @@ management.endpoint.health.show-components=never
 
 ## 후보 버전 검증
 
-BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.2.0 후보의 체크섬 기준은 발행을 결정할 때 깨끗한 체크아웃 두 곳에서 재현해 `SHA256SUMS-1.2.0`으로 추가합니다. 버전별로 다음 SHA-256 기준을 사용합니다.
+BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.3.0 후보의 체크섬 기준은 발행을 결정할 때 깨끗한 체크아웃 두 곳에서 재현해 `SHA256SUMS-1.3.0`으로 추가합니다. 버전별로 다음 SHA-256 기준을 사용합니다. [Maven Central 배포 절차](central.md)를 참고합니다.
 
 | 버전 | 체크섬 기준 | 검증 대상 |
 | --- | --- | --- |
 | `1.0.0` | [SHA256SUMS](../spring/SHA256SUMS) | 기존 BOM과 라이브러리 두 개에서 생성한 발행 파일 10개를 검증합니다. |
 | `1.1.0` | [SHA256SUMS-1.1.0](../spring/SHA256SUMS-1.1.0) | Actuator를 포함한 BOM과 라이브러리 세 개에서 생성한 후보 파일 14개를 검증합니다. |
 
-1.0.0의 배포 파일 해시값은 spring/SHA256SUMS에 기록되어 있습니다.
+1.2.0의 배포 파일은 [SHA256SUMS-1.2.0](../spring/SHA256SUMS-1.2.0)으로 검증합니다.
 
 ```sh
 JAVA_HOME="$(/usr/libexec/java_home -v 17)" \
@@ -109,7 +109,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 "$SSH_USER@$SSH_HOST"
 ```
 
-현재 예제에는 1.2.0 플러그인이 필요하므로 Nexus에 해당 후보를 게시하기 전에는 로컬 후보를 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
+현재 예제에는 1.3.0 플러그인이 필요합니다. 공개 전에는 로컬 후보를 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
 
 ```sh
 export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
@@ -143,7 +143,7 @@ export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
 
 공통 라이브러리는 Gradle 9.9.4과 JDK 17을 사용합니다. 시계와 응답 헤더 모듈은 Boot 4.0.6 API를 컴파일할 때만 참조합니다. Actuator 모듈은 4.0.6 starter를 런타임 의존성으로 선언하며, 독립 예제에서는 서비스가 가져온 Boot BOM 버전에 맞춰 starter가 해석됩니다.
 
-## 1.2.0 후보의 HTTP 보호 설정
+## 1.2.0부터 지원하는 HTTP 보호 설정
 
 iknow.security-headers.enabled=true로 활성화합니다. 각 항목은 iknow.security-headers 아래에서 false로 끕니다. 소비 서비스가 iknowSecurityHeaders 빈을 정의하면 기존처럼 전체를 대체합니다.
 

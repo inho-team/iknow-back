@@ -26,7 +26,7 @@ Spring 모듈과 소비 예제는 `javac -Xlint:all -Werror`로 컴파일합니�
 - [ ] [결정 기록](adr/README.md)과 [버전 규칙](versioning.md)을 검토합니다. 대체된 기록은 보존하고 superseded by NNNN을 표시합니다.
 - [ ] 후보 빌드와 두 Boot 버전의 소비 검사를 통과하고 POM의 라이선스, 저장소 URL과 SCM을 확인합니다.
 - [ ] PR의 runtime-audit 아티팩트에서 bom.json, licenses.tsv, vulnerabilities.json을 확인합니다. JDBC, MyBatis, JPA에서 Actuator를 켠 예제 런타임의 합집합을 검사합니다. Gradle 캐시에 없는 공개 POM은 Maven Central에서 조회합니다. 미확인 라이선스나 tools/runtime-licenses.txt에 없는 조합, 수정 버전이 있는 HIGH·CRITICAL 취약점 또는 스캐너 실행 오류는 실패입니다. 목록은 사내 사용 현황을 기준으로 하며 외부 배포 전 별도 검토합니다.
-- [ ] 1.2.0 발행 PR에 spring/SHA256SUMS-1.2.0, CHANGELOG.md, docs/spring.md의 모듈 버전 표를 함께 반영합니다. 발행 전에는 후보로 명시합니다.
+- [ ] 1.3.0 발행 PR에 spring/SHA256SUMS-1.3.0, CHANGELOG.md, docs/spring.md의 모듈 버전 표를 함께 반영합니다. 발행 전에는 후보로 명시합니다.
 
 ## 소비 예제의 HTTP 처리
 

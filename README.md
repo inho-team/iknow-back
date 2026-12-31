@@ -14,6 +14,8 @@ Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니
 
 [PostgreSQL 온라인 이관과 롤백](docs/migrations.md)
 
+[Maven Central 배포와 검증](docs/central.md)
+
 ## 사용 범위
 
 소스 코드는 열람할 수 있습니다. 외부 사용과 재배포에는 권리자의 별도 허가가 필요합니다. 제3자 구성 요소에는 각 구성 요소의 라이선스가 적용됩니다.
