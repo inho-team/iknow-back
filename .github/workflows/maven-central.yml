@@ -1,0 +1,168 @@
+# Publishes the signed Spring standard libraries to Maven Central through the Sonatype Central
+# Portal Publisher API. The private Nexus release in release.yml is left unchanged.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   MAVEN_CENTRAL_USERNAME          Central Portal user token username
+#   MAVEN_CENTRAL_PASSWORD          Central Portal user token password
+#   SIGNING_IN_MEMORY_KEY           ASCII-armored or base64-encoded OpenPGP secret key
+#   SIGNING_IN_MEMORY_KEY_PASSWORD  passphrase of the signing key
+#
+# The tag v<version> must match the version in spring/gradle.properties. A manual run uploads
+# the version currently in spring/gradle.properties.
+name: Publish to Maven Central
+on:
+  workflow_dispatch:
+    inputs:
+      publishingType:
+        description: AUTOMATIC publishes after validation; USER_MANAGED waits for approval in the portal
+        type: choice
+        default: AUTOMATIC
+        options:
+          - AUTOMATIC
+          - USER_MANAGED
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: read
+concurrency:
+  group: maven-central-publication
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: iknow_test
+          POSTGRES_PASSWORD: workflow-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Check the tag matches the library version
+        run: |
+          version=$(sed -n 's/^version=//p' spring/gradle.properties)
+          case "$version" in
+            *-SNAPSHOT) echo "::error::Maven Central rejects SNAPSHOT versions: $version"; exit 1 ;;
+          esac
+          echo "version=$version" >> "$GITHUB_ENV"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match spring/gradle.properties version $version (expected v$version)"
+            exit 1
+          fi
+      - name: Build, sign and stage the publication
+        env:
+          IKNOW_TEST_PG_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/iknow_test
+          SIGNING_IN_MEMORY_KEY: ${{ secrets.SIGNING_IN_MEMORY_KEY }}
+          SIGNING_IN_MEMORY_KEY_PASSWORD: ${{ secrets.SIGNING_IN_MEMORY_KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_IN_MEMORY_KEY" ] || [ -z "$SIGNING_IN_MEMORY_KEY_PASSWORD" ]; then
+            echo "::error::SIGNING_IN_MEMORY_KEY and SIGNING_IN_MEMORY_KEY_PASSWORD secrets are required"
+            exit 1
+          fi
+          ./spring/gradlew --no-daemon -p spring check publishAllPublicationsToCandidateRepository
+      - name: Verify the signed artifacts and build the portal bundle
+        run: |
+          repository=spring/build/repository
+          # The Central Portal generates maven-metadata.xml itself.
+          find "$repository" -name 'maven-metadata.xml*' -delete
+          failed=0
+          while IFS= read -r file; do
+            case "$file" in
+              *.asc|*.md5|*.sha1|*.sha256|*.sha512) continue ;;
+            esac
+            for suffix in .asc .md5 .sha1; do
+              if [ ! -s "$file$suffix" ]; then
+                echo "::error::Missing $file$suffix"
+                failed=1
+              fi
+            done
+          done < <(find "$repository" -type f | sort)
+          while IFS= read -r jar; do
+            for required in "${jar%.jar}-sources.jar" "${jar%.jar}-javadoc.jar" "${jar%.jar}.pom"; do
+              if [ ! -s "$required" ]; then
+                echo "::error::Missing $required"
+                failed=1
+              fi
+            done
+          done < <(find "$repository" -path "*/$version/*.jar" ! -name '*-sources.jar' ! -name '*-javadoc.jar' | sort)
+          [ "$failed" -eq 0 ]
+          bundle="$RUNNER_TEMP/iknow-back-$version-bundle.zip"
+          (cd "$repository" && zip --quiet --recurse-paths "$bundle" run)
+          echo "bundle=$bundle" >> "$GITHUB_ENV"
+          unzip -l "$bundle" | tail -n 3
+      - name: Upload the bundle to Maven Central
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          PUBLISHING_TYPE: ${{ inputs.publishingType || 'AUTOMATIC' }}
+        run: |
+          if [ -z "$MAVEN_CENTRAL_USERNAME" ] || [ -z "$MAVEN_CENTRAL_PASSWORD" ]; then
+            echo "::error::MAVEN_CENTRAL_USERNAME and MAVEN_CENTRAL_PASSWORD secrets are required"
+            exit 1
+          fi
+          token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 --wrap=0)
+          deployment=$(curl --fail-with-body --silent --show-error \
+            --request POST \
+            --header "Authorization: Bearer $token" \
+            --form "bundle=@$bundle" \
+            "https://central.sonatype.com/api/v1/publisher/upload?publishingType=$PUBLISHING_TYPE&name=iknow-back-$version")
+          echo "Deployment ID: $deployment"
+          echo "deployment_id=$deployment" >> "$GITHUB_ENV"
+          {
+            echo "### Maven Central deployment"
+            echo ""
+            echo "- Deployment: \`$deployment\`"
+            echo "- Version: \`$version\` ($PUBLISHING_TYPE)"
+            echo "- https://central.sonatype.com/publishing/deployments"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Wait until Maven Central validates and publishes
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          PUBLISHING_TYPE: ${{ inputs.publishingType || 'AUTOMATIC' }}
+        run: |
+          token=$(printf '%s:%s' "$MAVEN_CENTRAL_USERNAME" "$MAVEN_CENTRAL_PASSWORD" | base64 --wrap=0)
+          for attempt in $(seq 1 60); do
+            sleep 20
+            response=$(curl --fail-with-body --silent --show-error \
+              --request POST \
+              --header "Authorization: Bearer $token" \
+              "https://central.sonatype.com/api/v1/publisher/status?id=$deployment_id")
+            state=$(printf '%s' "$response" | jq -r '.deploymentState')
+            echo "Deployment state: $state"
+            case "$state" in
+              PUBLISHED)
+                printf '%s' "$response" | jq -r '.purls[]?' >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+                ;;
+              FAILED)
+                echo "::error::Maven Central rejected the deployment"
+                printf '%s' "$response" | jq .
+                exit 1
+                ;;
+              VALIDATED)
+                # USER_MANAGED deployments stay in the portal until someone presses Publish.
+                if [ "$PUBLISHING_TYPE" != AUTOMATIC ]; then
+                  echo "Validated. Publish the deployment in https://central.sonatype.com/publishing/deployments"
+                  exit 0
+                fi
+                ;;
+            esac
+          done
+          echo "::error::Timed out waiting for Maven Central deployment $deployment_id"
+          exit 1
