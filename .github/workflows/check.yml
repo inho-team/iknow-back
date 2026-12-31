@@ -58,7 +58,7 @@ jobs:
       - name: Inventory runtime dependencies and check licenses
         if: matrix.boot == '4.1.1'
         run: |
-          for storage in mybatis jpa; do
+          for storage in jdbc mybatis jpa; do
             ./spring/gradlew -p spring/example "-PiknowRepository=file://$PWD/spring/build/repository" \
               "-Pstorage=$storage" -PwithActuator=true :core:application:runtimeInventory
           done

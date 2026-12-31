@@ -51,6 +51,7 @@ class LayerBoundaryTest {
 
     @Test
     void adaptersOnlyUseTheirOwnPorts() {
+        adapter("storage.jdbc", "example.domain..");
         adapter("storage.jpa", "example.domain..");
         adapter("storage.mybatis", "example.domain..");
         adapter("jdbc", "example.shared..");

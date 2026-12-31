@@ -1,0 +1,12 @@
+plugins { id 'java-library' }
+
+// Keep both this adapter and :features:jdbc in BOOT-INF/lib.
+base { archivesName = 'storage-jdbc' }
+
+dependencies {
+    implementation project(':core:domain')
+    implementation platform(rootProject.bootBom)
+    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+}
+
+if (rootProject.workflowFeatures.note) sourceSets.main.java.srcDir('src/notes/java')

@@ -15,7 +15,7 @@ export GRADLE_USER_HOME="$scratch/gradle-home"
 "$root/gradlew" --no-daemon --no-build-cache -p "$scratch/example" \
     "-PiknowRepository=$repository" "-PbootVersion=$boot_version" \
     -Pstorage=mybatis spotlessCheck checkstyleMain
-for storage in none mybatis jpa; do
+for storage in none jdbc mybatis jpa; do
     for with_actuator in false true; do
         echo "Verifying storage=$storage withActuator=$with_actuator (Spring Boot $boot_version)"
         "$root/gradlew" --no-daemon --no-build-cache -p "$scratch/example" \
@@ -34,6 +34,7 @@ verify_selection() {
 
 verify_selection -Pstorage=mybatis -PwithReports=false
 verify_selection -Pstorage=jpa -PwithNotes=false
+verify_selection -Pstorage=jdbc -PwithNotes=false
 verify_selection -Pstorage=mybatis -PwithAccounts=false
 verify_selection -Pstorage=jpa -PwithOrganizations=false
 verify_selection -Pstorage=mybatis -PwithAccounts=false -PwithOrganizations=false -PwithNotes=false -PwithReports=false

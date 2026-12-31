@@ -96,7 +96,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ./spring/verify-consumer.sh "file://$PWD/spring/build/repository" 4.0.6
 ```
 
-검증 스크립트는 예제를 임시 디렉터리에 복사하고 빈 Gradle 사용자 홈에서 시작합니다. 기본 구성과 MyBatis, JPA·Querydsl 구성에서 각각 Actuator를 끄고 켜며 여섯 번 실행 JAR을 빌드합니다. 이어서 업무 기능을 하나씩 뺀 네 조합과 모두 뺀 한 조합을 검사합니다. [기능별 빌드 옵션](spring-modules.md)을 참고합니다. 각 조합에서 임시 포트로 HTTP 요청을 보내 서비스 응답과 관리 경로의 공개 범위를 확인합니다. 독립 예제는 `run.iknow.back` 그룹을 지정한 후보 저장소에서만 내려받습니다.
+검증 스크립트는 예제를 임시 디렉터리에 복사하고 빈 Gradle 사용자 홈에서 시작합니다. 기본 구성과 JDBC, MyBatis, JPA·Querydsl 구성에서 각각 Actuator를 끄고 켜며 여덟 번 실행 JAR을 빌드합니다. 이어서 업무 기능을 하나씩 뺀 다섯 조합과 모두 뺀 한 조합을 검사합니다. [기능별 빌드 옵션](spring-modules.md)을 참고합니다. 각 조합에서 임시 포트로 HTTP 요청을 보내 서비스 응답과 관리 경로의 공개 범위를 확인합니다. 독립 예제는 `run.iknow.back` 그룹을 지정한 후보 저장소에서만 내려받습니다.
 
 1.1.0 후보는 JDK 21과 Boot 4.1.1, JDK 17과 Boot 4.0.6 조합에서 독립 소비 검사를 통과했습니다. 두 조합 모두 기본 구성에서는 런타임 의존성에 Actuator가 없었고, 선택 구성에서는 starter가 전달됐습니다. 기존 `/health` 계약, 관리 상태의 상세 정보 비공개, `env`와 `configprops`의 HTTP 404, 관리 경로 재정의도 확인했습니다.
 

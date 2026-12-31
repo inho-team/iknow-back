@@ -27,7 +27,7 @@ pluginManagement {
 }
 
 rootProject.name = 'independent-boot-consumer'
-include ':core:application', ':core:domain', ':storage:mybatis', ':storage:jpa'
+include ':core:application', ':core:domain', ':storage:jdbc', ':storage:mybatis', ':storage:jpa'
 dependencyResolutionManagement {
     repositories {
         exclusiveContent {

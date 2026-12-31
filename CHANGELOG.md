@@ -3,6 +3,7 @@
 ## 미출시 · 1.2.0 후보
 
 ### 추가
+- 독립 예제에서 `-Pstorage=jdbc`로 Spring JDBC 저장 모듈을 선택할 수 있습니다.
 - Web MVC 오류 계약, 요청 ID 로그 연결과 JSON 상한을 제공합니다.
 - API용 CSP, Referrer-Policy, HTTPS용 HSTS를 추가합니다.
 - 런타임 SBOM 및 라이선스 검사와 워크플로 운영 지표를 추가합니다.

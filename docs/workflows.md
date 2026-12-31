@@ -1,6 +1,6 @@
 # 사용자별 메모와 보고서 작업을 저장하는 방법
 
-저장 구성을 선택한 독립 소비 예제에서만 사용한다. `-Pstorage=mybatis` 또는 `-Pstorage=jpa`로 빌드하고 `example.workflows.enabled=true`를 설정한다. 기본값에서는 라우트를 등록하지 않는다. 메모 기능을 포함하면 `NoteStore` 예제도 함께 빌드한다. 새 예제는 두 구성 모두에서 동일한 SQL 제약과 조건부 갱신을 사용하도록 Spring JDBC로 구현했다.
+저장 구성을 선택한 독립 소비 예제에서만 사용한다. `-Pstorage=jdbc`, `-Pstorage=mybatis` 또는 `-Pstorage=jpa`로 빌드하고 `example.workflows.enabled=true`를 설정한다. 기본값에서는 라우트를 등록하지 않는다. 메모 기능을 포함하면 `NoteStore` 예제도 함께 빌드한다. 새 예제는 세 구성 모두에서 동일한 SQL 제약과 조건부 갱신을 사용하도록 Spring JDBC로 구현했다.
 
 [모듈 구성과 빌드 옵션](spring-modules.md)에서 계정·조직·메모·보고서를 각각 선택한다. 아래 API 계약은 해당 모듈을 포함한 경우에 적용한다.
 

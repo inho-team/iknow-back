@@ -17,6 +17,9 @@ class StorageSelectionTest {
         assertEquals("jpa".equals(selected), ClassUtils.isPresent("com.querydsl.jpa.impl.JPAQueryFactory", loader));
         assertEquals(!"none".equals(selected), ClassUtils.isPresent("org.h2.Driver", loader));
         var features = Arrays.asList(System.getProperty("workflowFeatures").split(","));
+        assertEquals(
+                "jdbc".equals(selected) && features.contains("note"),
+                ClassUtils.isPresent("example.storage.jdbc.JdbcNoteStore", loader));
         assertEquals(features.contains("account"), ClassUtils.isPresent("example.account.SessionController", loader));
         assertEquals(features.contains("account"), ClassUtils.isPresent("example.accountjdbc.JdbcAccounts", loader));
         assertEquals(

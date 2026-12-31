@@ -1,11 +1,12 @@
 // Keep the permitted graph independent of each module's actual Gradle declarations.
 def allowed = [
     ':core:domain': [],
+    ':storage:jdbc': [':core:domain'],
     ':storage:jpa': [':core:domain'],
     ':storage:mybatis': [':core:domain'],
     ':features:shared': [],
     ':features:jdbc': [':features:shared'],
-    ':core:application': [':core:domain', ':storage:jpa', ':storage:mybatis']
+    ':core:application': [':core:domain', ':storage:jdbc', ':storage:jpa', ':storage:mybatis']
 ]
 ['account', 'organization', 'note', 'report'].each { feature ->
     def path = ":features:${feature}".toString()
