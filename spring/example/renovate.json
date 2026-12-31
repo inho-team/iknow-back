@@ -1,0 +1,21 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^(spring\\/example\\/)?gradle\\.properties$/"
+      ],
+      "matchStrings": [
+        "(?:^|\\r?\\n)iknowStandardVersion=(?<currentValue>[^\\r\\n]+)"
+      ],
+      "datasourceTemplate": "maven",
+      "depNameTemplate": "run.iknow.back:iknow-back-bom",
+      "registryUrlTemplate": "https://repository.example.invalid/repository/maven-public/",
+      "versioningTemplate": "semver"
+    }
+  ],
+  "enabledManagers": [
+    "custom.regex"
+  ]
+}

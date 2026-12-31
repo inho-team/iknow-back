@@ -1,0 +1,64 @@
+package example;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.lang.ArchRule;
+import fixture.BrokenController;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.*;
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class LayerBoundaryTest {
+    private static final JavaClasses MAIN = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS).importPackages("example");
+
+    private static final ArchRule WEB = noClasses().that().areAnnotatedWith(RestController.class)
+            .or().areAnnotatedWith(RestControllerAdvice.class)
+            .should().dependOnClassesThat(resideInAnyPackage("org.springframework.jdbc..",
+                    "org.springframework.transaction..", "javax.sql..", "example.storage..",
+                    "example.jdbc..", "example.*jdbc.."));
+
+    @Test void domainUsesOnlyJdkAndDomain() {
+        classes().that().resideInAPackage("example.domain..").and().doNotHaveSimpleName("package-info")
+                .should().onlyDependOnClassesThat().resideInAnyPackage("java..", "example.domain..")
+                .check(MAIN);
+    }
+
+    @Test void adaptersOnlyUseTheirOwnPorts() {
+        adapter("storage.jpa", "example.domain..");
+        adapter("storage.mybatis", "example.domain..");
+        adapter("jdbc", "example.shared..");
+        for (String feature : new String[]{"account", "organization", "note", "report"}) {
+            adapter(feature + "jdbc", "example." + feature + "..", "example.shared..", "example.jdbc..");
+        }
+    }
+
+    private static void adapter(String name, String... ports) {
+        String own = "example." + name + "..";
+        noClasses().that().resideInAPackage(own).should().dependOnClassesThat(
+                resideInAPackage("example..").and(resideOutsideOfPackage(own)).and(resideOutsideOfPackages(ports)))
+                .allowEmptyShould(true).check(MAIN);
+    }
+
+    @Test void controllersDoNotAccessPersistenceOrTransactions() {
+        WEB.check(MAIN);
+    }
+
+    @Test void quotaDoesNotAcceptPasswordCallbacks() {
+        noClasses().that().haveFullyQualifiedName("example.shared.WorkflowLimits")
+                .or().haveFullyQualifiedName("example.shared.Quota")
+                .or().haveFullyQualifiedName("example.jdbc.JdbcQuota")
+                .should().dependOnClassesThat().resideInAPackage("java.util.function..")
+                .allowEmptyShould(true).check(MAIN);
+    }
+
+    @Test void detectsInjectedDataSource() {
+        var fixture = new ClassFileImporter().importClasses(BrokenController.class);
+        var failure = assertThrows(AssertionError.class, () -> WEB.check(fixture));
+        assertTrue(failure.getMessage().contains("javax.sql.DataSource"));
+    }
+}

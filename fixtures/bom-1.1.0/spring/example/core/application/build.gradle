@@ -1,0 +1,57 @@
+plugins {
+    id 'application'
+    id 'org.springframework.boot'
+}
+
+application { mainClass = 'example.ExampleApplication' }
+
+def storage = providers.gradleProperty('storage').getOrElse('none')
+if (!(storage in ['none', 'mybatis', 'jpa'])) {
+    throw new GradleException("Unknown storage '${storage}'. Use none, mybatis or jpa.")
+}
+def withActuator = providers.gradleProperty('withActuator').getOrElse('false').toBoolean()
+
+dependencies {
+    if (storage != 'none') {
+        runtimeOnly project(":storage:${storage}")
+        runtimeOnly 'com.h2database:h2'
+        testImplementation 'org.springframework:spring-tx'
+    }
+    implementation project(':core:domain')
+    implementation platform(rootProject.bootBom)
+    implementation platform('run.iknow.back:iknow-back-bom:1.1.0')
+    if (withActuator) {
+        runtimeOnly 'run.iknow.back:iknow-back-actuator'
+    }
+    implementation 'run.iknow.back:iknow-back-clock'
+    implementation 'run.iknow.back:iknow-back-security-headers'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+if (storage != 'none') {
+    sourceSets.main.resources.srcDir('src/storage/resources')
+    sourceSets.test.java.srcDir('src/storageTest/java')
+}
+
+test {
+    systemProperty 'storage', storage
+    useJUnitPlatform()
+    systemProperty 'example.withActuator', withActuator
+    doFirst {
+        def actuatorModules = configurations.runtimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.moduleVersion }
+            .findAll { it?.group == 'org.springframework.boot' && it.name.contains('actuator') }
+            .collect { it.name }
+        if (withActuator) {
+            assert 'spring-boot-starter-actuator' in actuatorModules : "Missing Actuator starter: ${actuatorModules}"
+        } else {
+            assert actuatorModules.empty : "Unexpected Actuator modules: ${actuatorModules}"
+        }
+    }
+    testLogging {
+        events "passed", "failed"
+        exceptionFormat = "full"
+    }
+}

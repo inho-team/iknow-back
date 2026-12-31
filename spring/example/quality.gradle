@@ -1,0 +1,46 @@
+apply plugin: 'com.diffplug.spotless'
+apply plugin: 'net.ltgt.errorprone'
+apply plugin: 'checkstyle'
+
+spotless {
+    lineEndings = 'UNIX'
+    java {
+        target 'src/**/*.java'
+        palantirJavaFormat('2.50.0')
+        removeUnusedImports()
+        importOrder()
+    }
+}
+
+dependencies {
+    errorprone 'com.google.errorprone:error_prone_core:2.36.0'
+    errorprone 'com.uber.nullaway:nullaway:0.12.4'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.errorprone {
+        error 'NullAway'
+        option('NullAway:OnlyNullMarked', 'true')
+    }
+}
+
+checkstyle {
+    toolVersion = '10.21.4'
+    configProperties = [methodLimit: '80']
+    config = resources.text.fromString('''
+<!DOCTYPE module PUBLIC "-//Checkstyle//DTD Checkstyle Configuration 1.3//EN" "https://checkstyle.org/dtds/configuration_1_3.dtd">
+<module name="Checker">
+    <module name="TreeWalker">
+        <module name="MethodLength"><property name="max" value="${methodLimit}"/><property name="countEmpty" value="false"/></module>
+        <module name="CyclomaticComplexity"><property name="max" value="15"/></module>
+        <module name="NestedIfDepth"><property name="max" value="4"/></module>
+        <module name="ParameterNumber"><property name="max" value="7"/></module>
+    </module>
+</module>
+''')
+}
+
+// Long HTTP scenarios exercise multiple requests against one application instance.
+tasks.matching { it.name == 'checkstyleTest' }.configureEach {
+    configProperties = [methodLimit: '165']
+}

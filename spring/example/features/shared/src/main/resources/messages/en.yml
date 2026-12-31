@@ -1,0 +1,16 @@
+REGISTRATION_CLOSED: Registration is closed.
+MEMBER_NOT_FOUND: Member not found.
+NOTE_NOT_FOUND: Note not found.
+JOB_NOT_FOUND: Job not found.
+REPORT_NOT_FOUND: Report not found.
+USERNAME_TAKEN: Username already in use.
+ADMIN_ROLE_CONFLICT: The administrator role cannot be changed.
+IDEMPOTENCY_CONFLICT: The key was already used for a different request.
+VALIDATION_FAILED: Check the input values.
+INVALID_IDEMPOTENCY_KEY: Invalid Idempotency-Key.
+INVALID_IF_MATCH: Invalid If-Match.
+UNAUTHORIZED: Authentication required.
+FORBIDDEN: Access denied.
+IF_MATCH_REQUIRED: If-Match is required.
+REVISION_MISMATCH: The revision has changed.
+RATE_LIMITED: Too many requests. Try again later.

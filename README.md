@@ -1,0 +1,17 @@
+# iknow-back
+
+Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니다.
+
+[Spring Boot 멀티모듈 구조](docs/spring-modules.md) · [사용법](docs/usage.md) · [개발 및 오류 수정 기준](docs/development.md) · [보안 대응](docs/security.md)
+
+[사용자별 메모와 보고서 작업을 저장하는 방법](docs/workflows.md)
+
+[공통 플러그인, 릴리스와 관측 설정](docs/automation.md)을 참고하세요.
+
+[결정 기록](docs/adr/README.md) · [관측성](docs/operations.md) · [버전 규칙](docs/versioning.md) · [변경 기록](CHANGELOG.md)
+
+[PostgreSQL 온라인 이관과 롤백](docs/migrations.md)
+
+## 사용 범위
+
+소스 코드는 열람할 수 있습니다. 외부 사용과 재배포에는 권리자의 별도 허가가 필요합니다. 제3자 구성 요소에는 각 구성 요소의 라이선스가 적용됩니다.

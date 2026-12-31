@@ -1,0 +1,17 @@
+plugins {
+    id 'java-gradle-plugin'
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(17)
+    withSourcesJar()
+}
+
+gradlePlugin {
+    plugins {
+        javaConventions {
+            id = 'run.iknow.back.java-conventions'
+            implementationClass = 'run.iknow.back.gradle.JavaConventionsPlugin'
+        }
+    }
+}

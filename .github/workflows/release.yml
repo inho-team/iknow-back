@@ -1,0 +1,56 @@
+name: Publish verified Spring standard
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        required: true
+        type: string
+permissions:
+  contents: write
+  checks: read
+concurrency: spring-publication
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ${{ vars.NEXUS_RUNNER || 'ubuntu-24.04' }}
+    environment: nexus-release
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+          path: backend
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: inho-team/iknow-front
+          ref: main
+          persist-credentials: false
+          token: ${{ secrets.FRONT_TOKEN }}
+          path: frontend
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: |
+          npm install --global pnpm@10.32.1
+          cd frontend
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - working-directory: backend
+        env:
+          VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
+          FRONT_TOKEN: ${{ secrets.FRONT_TOKEN }}
+          NEXUS_CANDIDATE_URL: ${{ vars.NEXUS_CANDIDATE_URL }}
+          NEXUS_RELEASE_URL: ${{ vars.NEXUS_RELEASE_URL }}
+          ORG_GRADLE_PROJECT_nexusUsername: ${{ secrets.NEXUS_USERNAME }}
+          ORG_GRADLE_PROJECT_nexusPassword: ${{ secrets.NEXUS_PASSWORD }}
+          PUBLISH: 'true'
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" |
+            jq -e '[.check_runs[] | select(.app.id==15368 and .conclusion=="success") | .name] | contains(["Spring Boot 4.0.6","Spring Boot 4.1.1"])'
+          ./tools/release.sh "$VERSION" ../frontend

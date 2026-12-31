@@ -1,0 +1,10 @@
+plugins { id 'java-library' }
+
+dependencies {
+    compileOnly 'io.micrometer:micrometer-core'
+    implementation platform(rootProject.bootBom)
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation project(':features:shared')
+    implementation 'org.springframework:spring-jdbc'
+    implementation 'org.slf4j:slf4j-api'
+}

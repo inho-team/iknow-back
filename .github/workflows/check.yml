@@ -1,0 +1,147 @@
+name: Development standards
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  check:
+    name: Spring Boot ${{ matrix.boot }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: iknow_test
+          POSTGRES_PASSWORD: workflow-ci-only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    strategy:
+      fail-fast: false
+      matrix:
+        boot: ['4.0.6', '4.1.1']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./spring/gradlew --no-daemon -p spring check publishAllPublicationsToCandidateRepository
+        env:
+          IKNOW_TEST_PG_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/iknow_test
+      - run: ./spring/test-candidate.sh
+      - name: Verify public API, deprecation policy and previous consumer
+        if: matrix.boot == '4.1.1'
+        run: |
+          ./spring/gradlew -p spring verifyApi
+          python3 -B tools/api.py fixture . 1.2.0
+          bash spring/verify-upgrade.sh 1.1.0 "file://$PWD/spring/build/repository"
+          bash tools/test-release-notes.sh
+      - name: Measure cold start and RSS
+        run: |
+          ./spring/gradlew -p spring/example "-PiknowRepository=file://$PWD/spring/build/repository" \
+            -Pstorage=mybatis -PbootVersion=${{ matrix.boot }} :core:application:bootJar
+          bash tools/startup.sh spring/example/core/application/build/libs/application.jar
+      - name: Inventory runtime dependencies and check licenses
+        if: matrix.boot == '4.1.1'
+        run: |
+          for storage in mybatis jpa; do
+            ./spring/gradlew -p spring/example "-PiknowRepository=file://$PWD/spring/build/repository" \
+              "-Pstorage=$storage" -PwithActuator=true :core:application:runtimeInventory
+          done
+          ./spring/gradlew -p spring/example "-PiknowRepository=file://$PWD/spring/build/repository" \
+            -Pstorage=mybatis -PmigrationSmoke=true :core:application:smokeInventory
+          python3 tools/runtime_audit.py
+          python3 tools/runtime_audit.py --smoke
+      - name: Check fixed high and critical vulnerabilities
+        if: always() && matrix.boot == '4.1.1' && hashFiles('spring/example/core/application/build/audit/bom.json') != ''
+        run: |
+          docker run --rm -v "$PWD/spring/example/core/application/build/audit:/reports" \
+            aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c \
+            sbom --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format json \
+            --output /reports/vulnerabilities.json /reports/bom.json
+          docker run --rm -v "$PWD/spring/example/core/application/build/audit:/reports" \
+            aquasec/trivy@sha256:bcc376de8d77cfe086a917230e818dc9f8528e3c852f7b1aff648949b6258d1c \
+            sbom --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --format json \
+            --output /reports/smoke-vulnerabilities.json /reports/smoke-bom.json
+      - name: Save audit reports
+        if: always() && matrix.boot == '4.1.1'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: runtime-audit
+          if-no-files-found: error
+          path: |
+            spring/example/core/application/build/audit/bom.json
+            spring/example/core/application/build/audit/licenses.tsv
+            spring/example/core/application/build/audit/vulnerabilities.json
+            spring/example/core/application/build/audit/smoke-*
+      - run: python3 -B tools/test_version.py
+      - name: Verify the independent Spring consumer
+        env:
+          IKNOW_TEST_PG_URL: jdbc:postgresql://127.0.0.1:${{ job.services.postgres.ports['5432'] }}/iknow_test
+          IKNOW_TEST_PG_USER: postgres
+          IKNOW_TEST_PG_PASSWORD: workflow-ci-only
+          BOOT_VERSION: ${{ matrix.boot }}
+        run: |
+          cp -R spring/build/repository "$RUNNER_TEMP/표준 후보"
+          ./spring/verify-consumer.sh "file://$RUNNER_TEMP/표준 후보" "$BOOT_VERSION"
+      - name: Verify PostgreSQL migration rollback and replay
+        env:
+          DB_CONTAINER: ${{ job.services.postgres.id }}
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports['5432'] }}
+          PGUSER: postgres
+          PGDATABASE: iknow_test
+          PGPASSWORD: workflow-ci-only
+        run: |
+          for tool in pg_dump pg_restore; do
+            cp tools/postgres-client.sh "$RUNNER_TEMP/$tool"
+            chmod +x "$RUNNER_TEMP/$tool"
+          done
+          export PATH="$RUNNER_TEMP:$PATH"
+          python3 -B spring/migrations/lint.py
+          ./spring/migrations/test.sh
+          export IKNOW_TEST_PG_URL="jdbc:postgresql://$PGHOST:$PGPORT/$PGDATABASE"
+          export IKNOW_TEST_PG_USER="$PGUSER" IKNOW_TEST_PG_PASSWORD="$PGPASSWORD"
+          sh spring/migrations/compatibility.sh
+          sh tools/shutdown.sh spring/example/core/application/build/libs/application.jar
+      - name: Verify archive retention in an isolated directory
+        run: python3 -B spring/maintenance/test_retention.py
+      - name: Validate monitoring rules
+        if: matrix.boot == '4.1.1'
+        run: |
+          docker run --rm --network none --entrypoint /bin/promtool -v "$PWD/ops:/rules:ro" \
+            prom/prometheus@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996 check rules /rules/alerts.yml
+      - name: Verify Maven staging against an isolated HTTP repository
+        if: matrix.boot == '4.1.1'
+        run: python3 -B tools/test_stage.py
+
+  approvals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: ./spring/gradlew -p spring publishAllPublicationsToCandidateRepository
+      - run: |
+          ./spring/gradlew -p spring/example "-PiknowRepository=file://$PWD/spring/build/repository" \
+            -Pstorage=mybatis -PwithApprovals=true :core:application:checkstyleMain :core:application:spotlessCheck \
+            :core:application:test --tests example.approval.ApprovalTest --tests example.LayerBoundaryTest

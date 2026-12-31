@@ -1,0 +1,51 @@
+subprojects {
+    apply plugin: 'maven-publish'
+
+    if (name == 'iknow-back-bom') {
+        apply plugin: 'java-platform'
+        dependencies.constraints {
+            api project(':iknow-back-actuator')
+            api project(':iknow-back-clock')
+            api project(':iknow-back-security-headers')
+        }
+    } else {
+        apply plugin: 'java-library'
+        tasks.withType(JavaCompile).configureEach {
+            options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+        }
+        repositories { mavenCentral() }
+        java {
+            toolchain.languageVersion = JavaLanguageVersion.of(17)
+            withSourcesJar()
+        }
+        dependencies {
+            compileOnly platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+            compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
+        }
+        if (name == 'iknow-back-security-headers') {
+            dependencies { compileOnly 'jakarta.servlet:jakarta.servlet-api' }
+        }
+    }
+
+    publishing {
+        publications {
+            library(MavenPublication) {
+                from project.components.findByName('javaPlatform') ?: project.components.java
+            }
+        }
+        repositories {
+            maven {
+                name = 'candidate'
+                url = rootProject.layout.buildDirectory.dir('repository')
+            }
+            if (providers.environmentVariable('NEXUS_RELEASE_URL').isPresent()) {
+                maven {
+                    name = 'nexus'
+                    url = uri(providers.environmentVariable('NEXUS_RELEASE_URL').get())
+                    allowInsecureProtocol = url.scheme == 'http' && url.host == '127.0.0.1'
+                    credentials(PasswordCredentials)
+                }
+            }
+        }
+    }
+}

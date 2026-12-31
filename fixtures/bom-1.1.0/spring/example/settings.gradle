@@ -1,0 +1,26 @@
+pluginManagement {
+    plugins {
+        id 'org.springframework.boot' version providers.gradleProperty('bootVersion').getOrElse('4.1.1')
+    }
+}
+
+rootProject.name = 'independent-boot-consumer'
+include ':core:application', ':core:domain', ':storage:mybatis', ':storage:jpa'
+dependencyResolutionManagement {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'iknow'
+                    url = uri(providers.gradleProperty('iknowRepository').get())
+                    allowInsecureProtocol = url.scheme == 'http' && url.host == '127.0.0.1'
+                    if ((url.scheme == 'https' || allowInsecureProtocol) && providers.gradleProperty('iknowUsername').isPresent()) {
+                        credentials(PasswordCredentials)
+                    }
+                }
+            }
+            filter { includeGroup 'run.iknow.back' }
+        }
+        mavenCentral()
+    }
+}

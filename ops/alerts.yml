@@ -1,0 +1,26 @@
+groups:
+  - name: iknow
+    rules:
+      - alert: IknowUnavailable
+        expr: up{job="iknow"} == 0 or absent(up{job="iknow"})
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          runbook_url: "https://github.com/inho-team/iknow-back/blob/main/docs/runbook.md"
+          summary: "iKnow 지표 수집이 2분 동안 중단됐습니다."
+      - alert: IknowServerErrors
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="iknow",status=~"5.."}[5m]))
+          / sum(rate(http_server_requests_seconds_count{job="iknow"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          runbook_url: "https://github.com/inho-team/iknow-back/blob/main/docs/runbook.md"
+          summary: "5분간 서버 오류 비율이 5%를 초과했습니다."
+      - alert: IknowLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="iknow"}[5m]))) > 1
+        for: 10m
+        labels: { severity: warning }
+        annotations:
+          runbook_url: "https://github.com/inho-team/iknow-back/blob/main/docs/runbook.md"
+          summary: "응답 시간의 95백분위가 10분간 1초를 초과했습니다."

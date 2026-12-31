@@ -1,0 +1,7 @@
+plugins { id 'java-library' }
+
+dependencies {
+    implementation platform(rootProject.bootBom)
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    implementation project(':features:shared')
+}

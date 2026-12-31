@@ -1,0 +1,21 @@
+plugins { id 'java-library' }
+
+dependencies {
+    implementation project(':core:domain')
+    implementation platform(rootProject.bootBom)
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'com.querydsl:querydsl-jpa::jakarta'
+    compileOnly 'org.jetbrains:annotations:23.0.0'
+    annotationProcessor platform(rootProject.bootBom)
+    annotationProcessor 'com.querydsl:querydsl-apt::jakarta'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+}
+
+// Querydsl generates Q types but leaves JPA annotations available to other processors.
+tasks.named('compileJava') {
+    // Compile Querydsl 5.1 generated sources with the project JDK 17 compiler.
+    javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(17) }
+    options.compilerArgs.add('-Xlint:-processing')
+}
+
+if (rootProject.workflowFeatures.note) sourceSets.main.java.srcDir('src/notes/java')

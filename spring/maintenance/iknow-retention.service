@@ -1,0 +1,12 @@
+[Unit]
+Description=Rotate closed iKnow logs and restored backups
+ConditionPathExists=/etc/iknow/retention.enabled
+
+[Service]
+Type=oneshot
+User=iknow
+ExecStart=/usr/bin/python3 -B /opt/iknow/retention.py /var/lib/iknow/archives --apply
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/iknow/archives

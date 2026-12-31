@@ -1,0 +1,60 @@
+// Keep the permitted graph independent of each module's actual Gradle declarations.
+def allowed = [
+    ':core:domain': [],
+    ':storage:jpa': [':core:domain'],
+    ':storage:mybatis': [':core:domain'],
+    ':features:shared': [],
+    ':features:jdbc': [':features:shared'],
+    ':core:application': [':core:domain', ':storage:jpa', ':storage:mybatis']
+]
+['account', 'organization', 'note', 'report'].each { feature ->
+    def path = ":features:${feature}".toString()
+    def adapter = path + '-jdbc'
+    allowed[path] = [':features:shared']
+    allowed[adapter] = [':features:shared', ':features:jdbc', path]
+    allowed[':core:application'] << adapter
+}
+
+def verify = tasks.register('checkModuleBoundaries') {
+    group = 'verification'
+    description = 'Checks module dependencies, including cycles in the allowed graph.'
+    doLast {
+        def violations = [] as Set
+        def visit
+        visit = { node, path ->
+            if (node in path) {
+                violations.add("cycle: ${(path + node).join(' -> ')}")
+                return
+            }
+            allowed[node]?.each { visit(it, path + node) }
+        }
+        allowed.keySet().each { visit(it, []) }
+        rootProject.subprojects.findAll { it.plugins.hasPlugin('java') }.each { module ->
+            def from = module.path
+            if (!allowed.containsKey(from)) violations.add("Unlisted Java module: $from")
+            module.configurations.each { config ->
+                config.dependencies.withType(ProjectDependency).each { dep ->
+                    if (from == ':core:application' && config.name == 'testImplementation' &&
+                            dep.path in [':features:shared', ':features:jdbc', ':features:account', ':features:note', ':features:organization']) return
+                    if (!(dep.path in (allowed[from] ?: []))) {
+                        violations.add("$from -> ${dep.path} (${config.name})")
+                    }
+                }
+            }
+            if (from.startsWith(':features:') && !from.endsWith('jdbc')) {
+                module.configurations.compileClasspath.allDependencies.each { dep ->
+                    if (dep.group == 'org.springframework' && dep.name == 'spring-jdbc') {
+                        violations.add("$from -> spring-jdbc (use a repository interface)")
+                    }
+                }
+            }
+        }
+        if (violations) throw new GradleException("Check module-boundaries.gradle:\n" + violations.join('\n'))
+    }
+}
+
+subprojects {
+    tasks.matching { it.name in ['test', 'bootJar', 'check'] }.configureEach {
+        dependsOn verify
+    }
+}

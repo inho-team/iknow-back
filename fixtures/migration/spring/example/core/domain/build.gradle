@@ -1,0 +1,3 @@
+plugins { id 'java-library' }
+
+if (rootProject.workflowFeatures.note) sourceSets.main.java.srcDir('src/notes/java')

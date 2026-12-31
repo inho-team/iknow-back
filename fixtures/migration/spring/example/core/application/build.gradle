@@ -1,0 +1,122 @@
+plugins {
+    id 'application'
+    id 'org.springframework.boot'
+}
+
+application { mainClass = 'example.ExampleApplication' }
+
+def storage = providers.gradleProperty('storage').getOrElse('none')
+if (!(storage in ['none', 'mybatis', 'jpa'])) {
+    throw new GradleException("Unknown storage '${storage}'. Use none, mybatis or jpa.")
+}
+def selected = rootProject.workflowFeatures.findAll { name, enabled -> storage != 'none' && enabled }.keySet()
+def fullWorkflows = selected.size() == rootProject.workflowFeatures.size()
+def withActuator = providers.gradleProperty('withActuator').getOrElse('false').toBoolean()
+
+dependencies {
+    if (storage != 'none') {
+        runtimeOnly project(":storage:${storage}")
+        runtimeOnly 'com.h2database:h2'
+        selected.each { feature -> runtimeOnly project(":features:${feature}-jdbc") }
+        if (fullWorkflows) {
+            testImplementation project(':features:report-jdbc')
+            testImplementation project(':features:shared')
+            testImplementation project(':features:account')
+            testImplementation project(':features:note')
+            testImplementation project(':features:organization')
+            testImplementation project(':features:jdbc')
+        }
+        testImplementation 'org.springframework:spring-jdbc'
+        runtimeOnly 'org.postgresql:postgresql'
+        testImplementation 'org.springframework:spring-tx'
+    }
+    implementation project(':core:domain')
+    implementation platform(rootProject.bootBom)
+    implementation platform('tools.jackson:jackson-bom:3.1.7')
+    constraints {
+        ['core', 'el', 'websocket'].each { module ->
+            implementation("org.apache.tomcat.embed:tomcat-embed-" + module + ":11.0.29")
+        }
+    }
+    implementation platform("run.iknow.back:iknow-back-bom:${providers.gradleProperty('iknowStandardVersion').get()}")
+    if (withActuator) {
+        runtimeOnly 'run.iknow.back:iknow-back-actuator'
+        runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+    }
+    implementation 'run.iknow.back:iknow-back-clock'
+    implementation 'run.iknow.back:iknow-back-security-headers'
+    implementation 'run.iknow.back:iknow-back-web-mvc'
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'com.tngtech.archunit:archunit-junit5:1.4.1'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+if (storage != 'none') {
+    sourceSets.main.resources.srcDir('src/storage/resources')
+    sourceSets.test.java.srcDir('src/storageTest/java')
+    if (selected.contains('note')) sourceSets.test.java.srcDir('src/notesTest/java')
+    if (fullWorkflows) {
+        sourceSets.test.java.srcDir('src/reportsTest/java')
+    } else {
+        sourceSets.test.java.srcDir('src/selectionTest/java')
+    }
+}
+
+test {
+    systemProperty 'storage', storage
+    systemProperty 'workflowFeatures', selected.join(',')
+    if (System.getenv('IKNOW_TEST_PG_URL')) outputs.upToDateWhen { false }
+    addTestOutputListener({ descriptor, event ->
+        if (event.message.startsWith('workflow storage=') || event.message.startsWith('readiness after pool')) {
+            logger.lifecycle(event.message.trim())
+        }
+    } as org.gradle.api.tasks.testing.TestOutputListener)
+    useJUnitPlatform()
+    systemProperty 'example.withActuator', withActuator
+    doFirst {
+        def actuatorModules = configurations.runtimeClasspath.incoming.resolutionResult.allComponents
+            .collect { it.moduleVersion }
+            .findAll { it?.group == 'org.springframework.boot' && it.name.contains('actuator') }
+            .collect { it.name }
+        if (withActuator) {
+            assert 'spring-boot-starter-actuator' in actuatorModules : "Missing Actuator starter: ${actuatorModules}"
+        } else {
+            assert actuatorModules.empty : "Unexpected Actuator modules: ${actuatorModules}"
+        }
+    }
+    testLogging {
+        events "passed", "failed"
+        exceptionFormat = "full"
+    }
+}
+
+tasks.register('runtimeInventory') {
+    def runtime = configurations.runtimeClasspath
+    def output = layout.buildDirectory.file("audit/runtime-" + storage + ".tsv")
+    inputs.files(runtime)
+    outputs.file(output)
+    doLast {
+        def rows = runtime.resolvedConfiguration.resolvedArtifacts.findAll {
+            it.id.componentIdentifier instanceof ModuleComponentIdentifier
+        }.collect { artifact ->
+            def id = artifact.moduleVersion.id
+            [id.group, id.name, id.version, artifact.file.absolutePath].join('\t')
+        }
+        output.get().asFile.setText(rows.sort().join('\n') + '\n', 'UTF-8')
+    }
+}
+
+// A standalone consumer receives the same snapshot as the Boot matrix.
+if (fullWorkflows) {
+    def snapshot = rootProject.file('../contract/openapi.json')
+    test {
+        if (providers.gradleProperty('writeOpenApi').getOrElse('false') == 'true') {
+            outputs.upToDateWhen { false }
+        } else {
+            inputs.file(snapshot)
+        }
+        systemProperty 'openapi.snapshot', snapshot.absolutePath
+        systemProperty 'openapi.write', providers.gradleProperty('writeOpenApi').getOrElse('false')
+    }
+}

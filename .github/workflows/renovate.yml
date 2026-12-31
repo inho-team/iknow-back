@@ -1,0 +1,23 @@
+name: Check private BOM updates
+on:
+  schedule:
+    - cron: '23 1 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  renovate:
+    if: github.ref == 'refs/heads/main' && vars.RENOVATE_ENABLED == 'true'
+    runs-on: ${{ vars.NEXUS_RUNNER || 'ubuntu-24.04' }}
+    timeout-minutes: 15
+    environment: dependency-updates
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - env:
+          RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+          RENOVATE_HOST_RULES: ${{ secrets.RENOVATE_HOST_RULES }}
+          RENOVATE_ONBOARDING: 'false'
+          RENOVATE_REQUIRE_CONFIG: required
+        run: npx --yes --package=renovate@45.44.4 renovate "$GITHUB_REPOSITORY"

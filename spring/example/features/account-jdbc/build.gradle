@@ -1,0 +1,10 @@
+plugins { id 'java-library' }
+
+dependencies {
+    implementation platform(rootProject.bootBom)
+    implementation project(':features:shared')
+    implementation project(':features:jdbc')
+    implementation project(':features:account')
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.springframework:spring-jdbc'
+}

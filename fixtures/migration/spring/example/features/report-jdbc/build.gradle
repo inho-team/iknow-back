@@ -1,0 +1,11 @@
+plugins { id 'java-library' }
+
+dependencies {
+    implementation 'org.slf4j:slf4j-api'
+    implementation platform(rootProject.bootBom)
+    implementation project(':features:shared')
+    implementation project(':features:jdbc')
+    implementation project(':features:report')
+    implementation 'org.springframework.boot:spring-boot-autoconfigure'
+    implementation 'org.springframework:spring-jdbc'
+}

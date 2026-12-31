@@ -1,0 +1,11 @@
+plugins { id 'java-library' }
+
+dependencies {
+    implementation project(':core:domain')
+    // Starter 4.1 raises Boot 4.0 consumers to 4.1 through its transitive dependencies.
+    def starter = rootProject.selectedBoot.startsWith('4.0.') ? '4.0.1' : '4.1.0'
+    implementation "org.mybatis.spring.boot:mybatis-spring-boot-starter:$starter"
+    implementation platform(rootProject.bootBom)
+}
+
+if (rootProject.workflowFeatures.note) sourceSets.main.java.srcDir('src/notes/java')

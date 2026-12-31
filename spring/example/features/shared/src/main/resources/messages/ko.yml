@@ -1,0 +1,16 @@
+REGISTRATION_CLOSED: 회원 가입이 종료되었습니다.
+MEMBER_NOT_FOUND: 구성원을 찾을 수 없습니다.
+NOTE_NOT_FOUND: 메모를 찾을 수 없습니다.
+JOB_NOT_FOUND: 작업을 찾을 수 없습니다.
+REPORT_NOT_FOUND: 보고서를 찾을 수 없습니다.
+USERNAME_TAKEN: 이미 사용 중인 사용자 이름입니다.
+ADMIN_ROLE_CONFLICT: 관리자 역할을 변경할 수 없습니다.
+IDEMPOTENCY_CONFLICT: 다른 요청에 이미 사용한 키입니다.
+VALIDATION_FAILED: 입력값을 확인해 주세요.
+INVALID_IDEMPOTENCY_KEY: Idempotency-Key가 올바르지 않습니다.
+INVALID_IF_MATCH: If-Match가 올바르지 않습니다.
+UNAUTHORIZED: 인증이 필요합니다.
+FORBIDDEN: 접근 권한이 없습니다.
+IF_MATCH_REQUIRED: If-Match가 필요합니다.
+REVISION_MISMATCH: 버전이 변경되었습니다.
+RATE_LIMITED: 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.

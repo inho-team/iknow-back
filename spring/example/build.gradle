@@ -1,0 +1,25 @@
+plugins {
+    id 'com.diffplug.spotless' version '7.2.1' apply false
+    id 'net.ltgt.errorprone' version '4.2.0' apply false
+    id 'run.iknow.back.java-conventions' apply false
+}
+
+apply from: 'module-boundaries.gradle'
+
+ext.selectedBoot = providers.gradleProperty('bootVersion').getOrElse('4.1.1')
+ext.bootBom = "org.springframework.boot:spring-boot-dependencies:" + selectedBoot
+
+ext.workflowFeatures = gradle.ext.workflowFeatures
+
+subprojects {
+    ext.iknowQualityScript = rootProject.file('quality.gradle')
+    apply plugin: 'run.iknow.back.java-conventions'
+    plugins.withType(JavaPlugin).configureEach {
+        dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
+        tasks.withType(JavaCompile).configureEach {
+            options.encoding = 'UTF-8'
+            options.release = 17
+            assert options.compilerArgs.containsAll(['-Xlint:all', '-Werror'])
+        }
+    }
+}

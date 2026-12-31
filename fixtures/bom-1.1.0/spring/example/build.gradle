@@ -1,0 +1,10 @@
+ext.bootBom = "org.springframework.boot:spring-boot-dependencies:${providers.gradleProperty('bootVersion').getOrElse('4.1.1')}"
+
+subprojects {
+    plugins.withType(JavaPlugin).configureEach {
+        tasks.withType(JavaCompile).configureEach {
+            options.release = 17
+            options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+        }
+    }
+}

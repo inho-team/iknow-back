@@ -1,0 +1,24 @@
+{
+  "properties": [
+    {"name":"iknow.json-limit.enabled","type":"java.lang.Boolean","defaultValue":false},
+    {"name":"iknow.json-limit.bytes","type":"java.lang.Integer","defaultValue":65536},
+    {
+      "name": "iknow.problem-details.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Write Spring MVC errors as RFC 9457 problem details with a stable code.",
+      "defaultValue": false
+    },
+    {
+      "name": "iknow.request-id.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Assign an X-Request-Id to every request and expose it to logs as the requestId MDC key.",
+      "defaultValue": false
+    },
+    {
+      "name": "iknow.request-id.trust-incoming",
+      "type": "java.lang.Boolean",
+      "description": "Reuse a well-formed X-Request-Id sent by the caller, such as the Next.js BFF.",
+      "defaultValue": true
+    }
+  ]
+}

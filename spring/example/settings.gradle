@@ -1,0 +1,65 @@
+pluginManagement {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'iknow'
+                    def location = providers.gradleProperty('iknowRepository').get()
+                    url = location.startsWith('file:///') && location.contains(' ') ?
+                        new File(location.substring(7)).toURI() : uri(location)
+                    allowInsecureProtocol = url.scheme == 'http' && url.host == '127.0.0.1'
+                    if ((url.scheme == 'https' || allowInsecureProtocol) && providers.gradleProperty('iknowUsername').isPresent()) {
+                        credentials(PasswordCredentials)
+                    }
+                }
+            }
+            filter {
+                includeGroup 'run.iknow.back.java-conventions'
+                includeModule 'run.iknow.back', 'iknow-back-java-conventions'
+            }
+        }
+        gradlePluginPortal()
+    }
+    plugins {
+        id 'run.iknow.back.java-conventions' version providers.gradleProperty('iknowStandardVersion').get()
+        id 'org.springframework.boot' version providers.gradleProperty('bootVersion').getOrElse('4.1.1')
+    }
+}
+
+rootProject.name = 'independent-boot-consumer'
+include ':core:application', ':core:domain', ':storage:mybatis', ':storage:jpa'
+dependencyResolutionManagement {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'iknow'
+                    def location = providers.gradleProperty('iknowRepository').get()
+                    url = location.startsWith('file:///') && location.contains(' ') ?
+                        new File(location.substring(7)).toURI() : uri(location)
+                    allowInsecureProtocol = url.scheme == 'http' && url.host == '127.0.0.1'
+                    if ((url.scheme == 'https' || allowInsecureProtocol) && providers.gradleProperty('iknowUsername').isPresent()) {
+                        credentials(PasswordCredentials)
+                    }
+                }
+            }
+            filter { includeGroup 'run.iknow.back' }
+        }
+        mavenCentral()
+    }
+}
+
+def features = ['account', 'organization', 'note', 'report'].collectEntries { feature ->
+    def flag = "with${feature.capitalize()}s"
+    def value = providers.gradleProperty(flag).getOrElse('true')
+    if (!(value in ['true', 'false'])) {
+        throw new GradleException("Invalid $flag. Use true or false.")
+    }
+    [(feature): value == 'true']
+}
+
+gradle.ext.workflowFeatures = features
+if (features.values().contains(true)) include ':features:shared', ':features:jdbc'
+features.each { feature, enabled ->
+    if (enabled) include ":features:${feature}", ":features:${feature}-jdbc"
+}
