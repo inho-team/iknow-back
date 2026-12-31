@@ -5,10 +5,13 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import example.domain.Note;
 import example.domain.NoteStore;
 import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
+import run.iknow.back.audit.AuditInfo;
+import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
 
@@ -26,7 +29,31 @@ public class JpaNoteStore implements NoteStore {
     @Override
     @Transactional
     public void save(Note note) {
-        entities.persist(new NoteEntity(note));
+        NoteStore.super.save(note);
+    }
+
+    @Override
+    @Transactional
+    public void insert(Note note, AuditStamp stamp) {
+        entities.persist(new NoteEntity(note, stamp));
+    }
+
+    @Override
+    @Transactional
+    public boolean update(Note note, AuditStamp stamp) {
+        // Locking a managed entity alone does not refresh its cached modification time.
+        entities.flush();
+        var row = entities.find(NoteEntity.class, note.id(), LockModeType.PESSIMISTIC_WRITE);
+        if (row == null) {
+            return false;
+        }
+        entities.refresh(row);
+        return row.update(note.topic(), stamp);
+    }
+
+    @Override
+    public Optional<AuditInfo> findAuditById(long id) {
+        return Optional.ofNullable(entities.find(NoteEntity.class, id)).map(NoteEntity::audit);
     }
 
     @Override

@@ -1,12 +1,23 @@
 package example.domain;
 
+import java.time.Clock;
 import java.util.List;
 import java.util.Optional;
+import run.iknow.back.audit.AuditInfo;
+import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
 
 public interface NoteStore {
-    void save(Note note);
+    default void save(Note note) {
+        insert(note, AuditStamp.now("system", Clock.systemUTC()));
+    }
+
+    void insert(Note note, AuditStamp stamp);
+
+    boolean update(Note note, AuditStamp stamp);
+
+    Optional<AuditInfo> findAuditById(long id);
 
     Optional<Note> findById(long id);
 

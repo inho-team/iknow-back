@@ -1,7 +1,8 @@
 rootProject.name = 'iknow-back-spring'
-include 'iknow-back-bom', 'iknow-back-actuator', 'iknow-back-clock', 'iknow-back-pagination', 'iknow-back-security-headers', 'iknow-back-web-mvc'
+include 'iknow-back-bom', 'iknow-back-actuator', 'iknow-back-clock', 'iknow-back-audit', 'iknow-back-pagination', 'iknow-back-security-headers', 'iknow-back-web-mvc'
 
 project(':iknow-back-actuator').projectDir = file('support/actuator')
+project(':iknow-back-audit').projectDir = file('support/audit')
 project(':iknow-back-pagination').projectDir = file('support/pagination')
 project(':iknow-back-clock').projectDir = file('support/clock')
 project(':iknow-back-security-headers').projectDir = file('support/security-headers')

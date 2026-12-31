@@ -1,6 +1,11 @@
 CREATE TABLE example_note (
     id BIGINT PRIMARY KEY,
-    topic VARCHAR(255) NOT NULL
+    topic VARCHAR(255) NOT NULL,
+    created_by VARCHAR(128) NOT NULL,
+    created_at TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    updated_by VARCHAR(128) NOT NULL,
+    updated_at TIMESTAMP(6) WITH TIME ZONE NOT NULL,
+    CHECK (updated_at >= created_at)
 );
 CREATE INDEX example_note_topic_id ON example_note (topic, id);
 

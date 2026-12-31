@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import example.domain.Note;
 import example.domain.NoteStore;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -13,7 +14,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
+import run.iknow.back.audit.AuditInfo;
+import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
 
@@ -39,6 +44,9 @@ class NoteStoreContractTest {
         var saved = new Note(10, "editor's pick");
         store.save(saved);
         assertEquals(Optional.of(saved), store.findById(saved.id()));
+        var audit = store.findAuditById(saved.id()).orElseThrow();
+        assertEquals("system", audit.created().actor());
+        assertEquals(audit.created(), audit.updated());
         assertEquals(Optional.empty(), store.findById(99));
     }
 
@@ -87,5 +95,55 @@ class NoteStoreContractTest {
         assertTrue(store.pageByTopic("%", PageRequest.numbered(1, 1)).items().isEmpty());
         store.save(new Note(15, topic));
         assertEquals(last, store.pageByTopic(topic, PageRequest.after(cursor, 2)));
+    }
+
+    @Test
+    void preservesCreationAndRejectsOlderUpdates() {
+        var original = new Note(8, "draft");
+        var created = new AuditStamp("작성자", Instant.parse("2026-02-01T01:23:45.123456789Z"));
+        var updated = new AuditStamp("editor's job", created.at().plusNanos(1000));
+        var edited = new Note(8, "published");
+        assertTrue(store.findAuditById(8).isEmpty());
+        assertFalse(store.update(edited, updated));
+        store.insert(original, created);
+        var initial = AuditInfo.initial(created);
+        assertEquals(Optional.of(initial), store.findAuditById(8));
+        assertTrue(store.update(edited, updated));
+        assertFalse(store.update(original, created));
+        assertEquals(Optional.of(edited), store.findById(8));
+        assertEquals(Optional.of(initial.modified(updated)), store.findAuditById(8));
+    }
+
+    @Test
+    void rollsBackContentAndMetadataTogether() {
+        var original = new Note(7, "original");
+        var creator = new AuditStamp("writer", Instant.EPOCH);
+        var edit = new AuditStamp("job", Instant.EPOCH.plusSeconds(1));
+        store.insert(original, creator);
+        app.getBean(TransactionTemplate.class).executeWithoutResult(status -> {
+            assertTrue(store.update(new Note(7, "pending"), edit));
+            assertEquals(edit, store.findAuditById(7).orElseThrow().updated());
+            status.setRollbackOnly();
+        });
+        assertEquals(Optional.of(original), store.findById(7));
+        assertEquals(Optional.of(AuditInfo.initial(creator)), store.findAuditById(7));
+    }
+
+    @Test
+    void rejectsStaleWritesAfterAnInterveningCommit() {
+        var original = new Note(9, "original");
+        var current = new Note(9, "committed");
+        var creator = new AuditStamp("writer", Instant.EPOCH);
+        var later = new AuditStamp("second", Instant.EPOCH.plusSeconds(2));
+        store.insert(original, creator);
+        var nested = new TransactionTemplate(app.getBean(PlatformTransactionManager.class));
+        nested.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        app.getBean(TransactionTemplate.class).executeWithoutResult(status -> {
+            assertEquals(Optional.of(original), store.findById(9));
+            nested.executeWithoutResult(inner -> assertTrue(store.update(current, later)));
+            assertFalse(store.update(original, new AuditStamp("first", Instant.EPOCH.plusSeconds(1))));
+        });
+        assertEquals(Optional.of(current), store.findById(9));
+        assertEquals(Optional.of(new AuditInfo(creator, later)), store.findAuditById(9));
     }
 }

@@ -13,6 +13,8 @@
 | `run.iknow.back:iknow-back-actuator` | 1.2.0 | 1.3.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |
 | `run.iknow.back:iknow-back-web-mvc` | 1.2.0 | 1.3.0 | Spring MVC 앱에서 `iknow.problem-details.enabled=true`이면 오류를 RFC 9457 문제 응답으로 씁니다. `iknow.request-id.enabled=true`이면 요청마다 `X-Request-Id`를 정하고 로그의 MDC `requestId`에 넣습니다. [오류 응답과 요청 ID](#오류-응답과-요청-id) |
 
+1.4.0 후보 BOM에는 [공통 감사 정보 모듈](audit.md)인 `run.iknow.back:iknow-back-audit`이 추가됩니다. [1.4.0 후보 적용 방법](upgrading/1.4.0.md)을 참고합니다.
+
 [1.3.0 업그레이드 안내](upgrading/1.3.0.md)
 
 시계와 응답 헤더 속성은 기본적으로 꺼져 있습니다. 응답 헤더는 인증이나 인가를 수행하지 않습니다. 소비 앱은 서비스의 보안 정책과 공개 경로를 직접 정의합니다. 이 저장소의 독립 예제는 두 모듈을 Maven 좌표로 가져오며, 모든 설정 조합에서 `GET /health`에 HTTP 200과 JSON `{"status":"ok"}`를 반환합니다. [소비 예제](../spring/example/core/application/build.gradle)
@@ -109,7 +111,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 "$SSH_USER@$SSH_HOST"
 ```
 
-현재 예제에는 1.3.0 플러그인이 필요합니다. 공개 버전은 `-PiknowRepository=https://repo.maven.apache.org/maven2`로 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
+현재 예제에는 로컬 1.4.0 후보가 필요합니다. 1.3.0 소스의 공개 버전은 `-PiknowRepository=https://repo.maven.apache.org/maven2`로 사용합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
 
 ```sh
 export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
