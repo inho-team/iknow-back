@@ -47,7 +47,7 @@ jobs:
         if: matrix.boot == '4.1.1'
         run: |
           ./spring/gradlew -p spring verifyApi
-          python3 -B tools/api.py fixture . 1.2.0
+          python3 -B tools/api.py fixture . 1.3.0
           bash spring/verify-upgrade.sh 1.1.0 "file://$PWD/spring/build/repository"
           bash tools/test-release-notes.sh
       - name: Measure cold start and RSS

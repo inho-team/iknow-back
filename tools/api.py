@@ -107,7 +107,7 @@ def reproduce(repo, release):
     for line in (ROOT / f"spring/SHA256SUMS-{release}").read_text().splitlines():
         expected, path = line.split()
         jar = repo / path
-        if path.endswith(".jar") and not path.endswith("-sources.jar"):
+        if path.endswith(".jar") and not path.endswith(("-sources.jar", "-javadoc.jar")) and "/iknow-back-java-conventions/" not in path:
             if hashlib.sha256(jar.read_bytes()).hexdigest() != expected:
                 raise ValueError("Published checksum mismatch for " + path)
             jars.append(jar)

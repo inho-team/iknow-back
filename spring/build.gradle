@@ -10,6 +10,13 @@ subprojects {
         dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
     }
     apply plugin: 'maven-publish'
+    pluginManager.withPlugin('java') {
+        java { withJavadocJar() }
+        tasks.withType(Javadoc).configureEach {
+            options.encoding = 'UTF-8'
+            options.addBooleanOption('notimestamp', true)
+        }
+    }
 
     if (name == 'iknow-back-bom') {
         apply plugin: 'java-platform'
@@ -70,6 +77,23 @@ subprojects {
 
     publishing.publications.withType(MavenPublication).configureEach {
         pom {
+            name = project.name
+            description = [
+                'iknow-back-bom': 'Dependency version management for iKnow Spring Boot libraries.',
+                'iknow-back-pagination': 'Numbered and cursor pagination for Java applications.',
+                'iknow-back-clock': 'Spring Boot auto-configuration for an injectable UTC clock.',
+                'iknow-back-actuator': 'Spring Boot Actuator integration for iKnow services.',
+                'iknow-back-security-headers': 'HTTP security header defaults for Spring Boot services.',
+                'iknow-back-web-mvc': 'Spring MVC request tracing and error handling for iKnow.',
+                'iknow-back-java-conventions': 'Gradle conventions for iKnow Java projects.'
+            ][project.name]
+            developers {
+                developer {
+                    id = 'inho-team'
+                    name = 'inho-team'
+                    url = 'https://github.com/inho-team'
+                }
+            }
             url = 'https://github.com/inho-team/iknow-back'
             licenses {
                 license {
@@ -79,6 +103,7 @@ subprojects {
             }
             scm {
                 url = 'https://github.com/inho-team/iknow-back'
+                developerConnection = 'scm:git:ssh://git@github.com/inho-team/iknow-back.git'
                 connection = 'scm:git:https://github.com/inho-team/iknow-back.git'
             }
         }

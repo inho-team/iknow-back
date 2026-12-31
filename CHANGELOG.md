@@ -1,10 +1,18 @@
 # 변경 기록
 
-## 미출시 · 1.2.0 후보
+## 1.3.0
+
+[Maven Central 배포 파일](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-bom/1.3.0/)의 [체크섬](spring/SHA256SUMS-1.3.0)을 검증했습니다.
 
 ### 추가
 - `iknow-back-pagination`으로 페이지 번호와 커서 기반 조회를 지원합니다. JDBC, MyBatis, JPA 예제에 같은 조회 계약을 적용했습니다.
 - 독립 예제에서 `-Pstorage=jdbc`로 Spring JDBC 저장 모듈을 선택할 수 있습니다.
+- Maven Central용 POM과 Javadoc을 생성하고 서명한 번들의 체크섬을 검증합니다.
+
+## 1.2.0
+
+[배포 파일 체크섬](spring/SHA256SUMS-1.2.0)을 확인할 수 있습니다.
+
 - Web MVC 오류 계약, 요청 ID 로그 연결과 JSON 상한을 제공합니다.
 - API용 CSP, Referrer-Policy, HTTPS용 HSTS를 추가합니다.
 - 런타임 SBOM 및 라이선스 검사와 워크플로 운영 지표를 추가합니다.
