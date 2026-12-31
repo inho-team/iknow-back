@@ -187,7 +187,7 @@ if __name__ == "__main__":
     elif action in ("check", "candidate"):
         source = repo / "run/iknow/back"
         jars = [source / f"iknow-back-{name}/{release}/iknow-back-{name}-{release}.jar"
-                for name in ("actuator", "clock", "pagination", "security-headers", "web-mvc")]
+                for name in ("actuator", "audit", "clock", "pagination", "security-headers", "web-mvc")]
         lines = snapshot(jars)
         previous = max(API.glob("*.txt"), key=lambda path: version(path.stem))
         guide = (ROOT / f"docs/upgrading/{release}.md").read_text(encoding="utf8")

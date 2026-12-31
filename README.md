@@ -4,6 +4,8 @@ Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니
 
 [Spring Boot 멀티모듈 구조](docs/spring-modules.md) · [사용법](docs/usage.md) · [개발 및 오류 수정 기준](docs/development.md) · [보안 대응](docs/security.md)
 
+[등록자와 수정자를 기록하는 방법](docs/audit.md)
+
 [JDBC, MyBatis, JPA에서 공통 페이징을 사용하는 방법](docs/pagination.md)
 
 [사용자별 메모와 보고서 작업을 저장하는 방법](docs/workflows.md)

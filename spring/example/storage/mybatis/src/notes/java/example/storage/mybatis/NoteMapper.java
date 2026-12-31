@@ -2,6 +2,7 @@ package example.storage.mybatis;
 
 import example.domain.Note;
 import example.domain.NoteStore;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.apache.ibatis.annotations.Arg;
@@ -12,14 +13,39 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.ResultMap;
 import org.apache.ibatis.annotations.Results;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
+import run.iknow.back.audit.AuditInfo;
+import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
 
 @Mapper
 public interface NoteMapper extends NoteStore {
     @Override
-    @Insert("INSERT INTO example_note (id, topic) VALUES (#{note.id}, #{note.topic})")
-    void save(@Param("note") Note note);
+    @Insert(
+            """
+            INSERT INTO example_note (id, topic, created_by, created_at, updated_by, updated_at)
+            VALUES (#{note.id}, #{note.topic}, #{stamp.actor}, #{stamp.at}, #{stamp.actor}, #{stamp.at})
+            """)
+    void insert(@Param("note") Note note, @Param("stamp") AuditStamp stamp);
+
+    @Override
+    @Update(
+            """
+            UPDATE example_note SET topic = #{note.topic}, updated_by = #{stamp.actor}, updated_at = #{stamp.at}
+            WHERE id = #{note.id} AND updated_at <= #{stamp.at}
+            """)
+    boolean update(@Param("note") Note note, @Param("stamp") AuditStamp stamp);
+
+    @Override
+    @Select("SELECT created_by, created_at, updated_by, updated_at FROM example_note WHERE id = #{id}")
+    @ConstructorArgs({
+        @Arg(column = "created_by", javaType = String.class),
+        @Arg(column = "created_at", javaType = Instant.class),
+        @Arg(column = "updated_by", javaType = String.class),
+        @Arg(column = "updated_at", javaType = Instant.class)
+    })
+    Optional<AuditInfo> findAuditById(@Param("id") long id);
 
     @Override
     @Select("SELECT id, topic FROM example_note WHERE id = #{id}")
