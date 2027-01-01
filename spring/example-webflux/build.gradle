@@ -1,0 +1,43 @@
+buildscript {
+    repositories { gradlePluginPortal() }
+    dependencies {
+        classpath "org.springframework.boot:spring-boot-gradle-plugin:${providers.gradleProperty('bootVersion').getOrElse('4.1.1')}"
+    }
+}
+
+apply plugin: 'java'
+apply plugin: 'org.springframework.boot'
+
+def selectedBoot = providers.gradleProperty('bootVersion').getOrElse('4.1.1')
+
+java { toolchain.languageVersion = JavaLanguageVersion.of(17) }
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs.addAll(['-Xlint:all', '-Werror', '-parameters'])
+}
+
+dependencies {
+    implementation platform("org.springframework.boot:spring-boot-dependencies:$selectedBoot")
+    implementation platform("run.iknow.back:iknow-back-bom:${providers.gradleProperty('iknowStandardVersion').get()}")
+    implementation 'run.iknow.back:iknow-back-security-headers'
+    implementation 'run.iknow.back:iknow-back-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'failed'
+        exceptionFormat = 'full'
+    }
+    doFirst {
+        def modules = configurations.runtimeClasspath.incoming.resolutionResult.allComponents.collect { it.moduleVersion }
+        def mismatches = modules.findAll { it?.group == 'org.springframework.boot' && it.version != selectedBoot }
+        assert mismatches.empty : "Expected Spring Boot $selectedBoot, found $mismatches"
+        def servlet = modules.findAll { it?.name in ['spring-webmvc', 'jakarta.servlet-api', 'tomcat-embed-core'] }
+        assert servlet.empty : "Unexpected servlet modules: $servlet"
+    }
+}

@@ -1,5 +1,11 @@
 # 변경 기록
 
+## 미출시 · 1.9.0 후보
+
+- `iknow-back-webflux`를 추가했습니다. WebFlux 서비스에서 MVC와 같은 오류 응답과 요청 ID를 사용하고, 보안 체인의 401·403도 같은 형식으로 쓸 수 있습니다. [사용 안내](docs/webflux.md)
+- `iknow-back-security-headers`가 WebFlux를 지원합니다. Spring Security나 서비스가 정한 헤더는 유지합니다.
+- 이미 보안 헤더를 켠 WebFlux 서비스는 [업그레이드 안내](docs/upgrading/1.9.0.md)를 확인합니다.
+
 ## 미출시 · 1.8.0 후보
 
 - `iknow-back-search`를 추가했습니다. 정렬 필드와 시간 범위를 검증하고 검색 조건과 정렬값을 커서에 담습니다. [업그레이드 안내](docs/upgrading/1.8.0.md)를 참고합니다.
