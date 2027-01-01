@@ -7,5 +7,6 @@ if (rootProject.workflowFeatures.note) {
         api 'run.iknow.back:iknow-back-optimistic-lock'
         api 'run.iknow.back:iknow-back-soft-delete'
         api 'run.iknow.back:iknow-back-pagination'
+        api 'run.iknow.back:iknow-back-search'
     }
 }

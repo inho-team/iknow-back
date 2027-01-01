@@ -1,6 +1,7 @@
 package example.storage.mybatis;
 
 import example.domain.Note;
+import example.domain.NoteSearch;
 import example.domain.NoteStore;
 import java.time.Instant;
 import java.util.List;
@@ -19,6 +20,7 @@ import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.lock.Versioned;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.search.SearchRequest;
 
 @Mapper
 public interface NoteMapper extends NoteStore {
@@ -147,4 +149,61 @@ public interface NoteMapper extends NoteStore {
             @Param("after") @org.jspecify.annotations.Nullable Long after,
             @Param("limit") int limit,
             @Param("offset") int offset);
+
+    @Override
+    default Slice<Note> search(SearchRequest<NoteSearch, Note> request) {
+        var criteria = request.criteria();
+        var page = request.page();
+        var params = new SearchParams(
+                criteria.topic().orElse(null),
+                criteria.created().from().orElse(null),
+                criteria.created().until().orElse(null),
+                criteria.byTopic(),
+                criteria.order().descending(),
+                request.afterKey().orElse(null),
+                new Bounds(page.fetchLimit(), page.offset()));
+        return page.slice(searchPage(params));
+    }
+
+    record Bounds(int limit, int offset) {}
+
+    record SearchParams(
+            @org.jspecify.annotations.Nullable String topic,
+            @org.jspecify.annotations.Nullable Instant fromTime,
+            @org.jspecify.annotations.Nullable Instant untilTime,
+            boolean byTopic,
+            boolean descending,
+            @org.jspecify.annotations.Nullable Note cursor,
+            Bounds bounds) {}
+
+    @Select(
+            """
+            <script>
+            SELECT id, topic FROM example_note WHERE deleted = FALSE
+            <if test="topic != null">AND topic = #{topic}</if>
+            <if test="fromTime != null">AND created_at &gt;= #{fromTime}</if>
+            <if test="untilTime != null">AND created_at &lt; #{untilTime}</if>
+            <choose>
+              <when test="byTopic and descending">
+                <if test="cursor != null">AND (topic &lt; #{cursor.topic} OR (topic = #{cursor.topic} AND id &lt; #{cursor.id}))</if>
+                ORDER BY topic DESC, id DESC
+              </when>
+              <when test="byTopic">
+                <if test="cursor != null">AND (topic &gt; #{cursor.topic} OR (topic = #{cursor.topic} AND id &gt; #{cursor.id}))</if>
+                ORDER BY topic ASC, id ASC
+              </when>
+              <when test="descending">
+                <if test="cursor != null">AND id &lt; #{cursor.id}</if>
+                ORDER BY id DESC
+              </when>
+              <otherwise>
+                <if test="cursor != null">AND id &gt; #{cursor.id}</if>
+                ORDER BY id ASC
+              </otherwise>
+            </choose>
+            LIMIT #{bounds.limit} OFFSET #{bounds.offset}
+            </script>
+            """)
+    @ResultMap("note")
+    List<Note> searchPage(SearchParams params);
 }

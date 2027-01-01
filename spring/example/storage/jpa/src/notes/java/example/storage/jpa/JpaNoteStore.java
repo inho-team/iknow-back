@@ -6,6 +6,7 @@ import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import com.querydsl.jpa.impl.JPAUpdateClause;
 import example.domain.Note;
+import example.domain.NoteSearch;
 import example.domain.NoteStore;
 import jakarta.persistence.EntityManager;
 import java.util.List;
@@ -19,6 +20,7 @@ import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.lock.Versioned;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.search.SearchRequest;
 
 @Repository
 @Transactional(readOnly = true)
@@ -177,5 +179,31 @@ public class JpaNoteStore implements NoteStore {
                 .offset(request.offset())
                 .limit(request.fetchLimit())
                 .fetch());
+    }
+
+    @Override
+    public Slice<Note> search(SearchRequest<NoteSearch, Note> request) {
+        var note = QNoteEntity.noteEntity;
+        var query = activeNotes();
+        var criteria = request.criteria();
+        criteria.topic().ifPresent(topic -> query.where(note.topic.eq(topic)));
+        criteria.created().from().ifPresent(from -> query.where(note.createdAt.goe(from)));
+        criteria.created().until().ifPresent(until -> query.where(note.createdAt.lt(until)));
+        boolean desc = criteria.order().descending();
+        request.afterKey().ifPresent(key -> {
+            var idMatch = desc ? note.id.lt(key.id()) : note.id.gt(key.id());
+            if (criteria.byTopic()) {
+                var topicMatch = desc ? note.topic.lt(key.topic()) : note.topic.gt(key.topic());
+                query.where(topicMatch.or(note.topic.eq(key.topic()).and(idMatch)));
+            } else {
+                query.where(idMatch);
+            }
+        });
+        if (criteria.byTopic()) {
+            query.orderBy(desc ? note.topic.desc() : note.topic.asc());
+        }
+        query.orderBy(desc ? note.id.desc() : note.id.asc());
+        var page = request.page();
+        return page.slice(query.offset(page.offset()).limit(page.fetchLimit()).fetch());
     }
 }

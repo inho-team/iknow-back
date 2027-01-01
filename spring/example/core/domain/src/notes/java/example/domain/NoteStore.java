@@ -9,6 +9,7 @@ import run.iknow.back.lock.OptimisticSoftDeleteStore;
 import run.iknow.back.lock.OptimisticStore;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.search.SearchRequest;
 import run.iknow.back.softdelete.SoftDeleteStore;
 
 public interface NoteStore extends SoftDeleteStore<Long>, OptimisticStore<Long, Note>, OptimisticSoftDeleteStore<Long> {
@@ -23,6 +24,8 @@ public interface NoteStore extends SoftDeleteStore<Long>, OptimisticStore<Long, 
     Optional<AuditInfo> findAuditById(long id);
 
     Optional<Note> findById(long id);
+
+    Slice<Note> search(SearchRequest<NoteSearch, Note> request);
 
     List<Note> findByTopic(String topic);
 

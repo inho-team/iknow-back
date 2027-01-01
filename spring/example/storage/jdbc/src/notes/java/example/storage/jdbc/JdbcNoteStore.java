@@ -1,6 +1,7 @@
 package example.storage.jdbc;
 
 import example.domain.Note;
+import example.domain.NoteSearch;
 import example.domain.NoteStore;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -14,6 +15,7 @@ import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.lock.Versioned;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.search.SearchRequest;
 
 @Component
 record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
@@ -175,5 +177,47 @@ record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
                         request.fetchLimit(),
                         request.offset());
         return request.slice(rows);
+    }
+
+    @Override
+    public Slice<Note> search(SearchRequest<NoteSearch, Note> request) {
+        var criteria = request.criteria();
+        var sql = new StringBuilder("SELECT id, topic FROM example_note WHERE deleted = FALSE");
+        var args = new java.util.ArrayList<Object>();
+        criteria.topic().ifPresent(topic -> {
+            sql.append(" AND topic = ?");
+            args.add(topic);
+        });
+        criteria.created().from().ifPresent(from -> {
+            sql.append(" AND created_at >= ?");
+            args.add(from.atOffset(ZoneOffset.UTC));
+        });
+        criteria.created().until().ifPresent(until -> {
+            sql.append(" AND created_at < ?");
+            args.add(until.atOffset(ZoneOffset.UTC));
+        });
+        boolean desc = criteria.order().descending();
+        request.afterKey().ifPresent(key -> {
+            if (criteria.byTopic()) {
+                sql.append(
+                        desc
+                                ? " AND (topic < ? OR (topic = ? AND id < ?))"
+                                : " AND (topic > ? OR (topic = ? AND id > ?))");
+                args.add(key.topic());
+                args.add(key.topic());
+            } else {
+                sql.append(desc ? " AND id < ?" : " AND id > ?");
+            }
+            args.add(key.id());
+        });
+        if (criteria.byTopic()) {
+            sql.append(desc ? " ORDER BY topic DESC, id DESC" : " ORDER BY topic ASC, id ASC");
+        } else {
+            sql.append(desc ? " ORDER BY id DESC" : " ORDER BY id ASC");
+        }
+        sql.append(" LIMIT ? OFFSET ?");
+        args.add(request.page().fetchLimit());
+        args.add(request.page().offset());
+        return request.page().slice(db.query(sql.toString(), ROW, args.toArray()));
     }
 }

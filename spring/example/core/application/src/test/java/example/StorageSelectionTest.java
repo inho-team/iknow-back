@@ -33,6 +33,8 @@ class StorageSelectionTest {
         if (!"none".equals(selected)) {
             assertEquals(features.contains("note"), ClassUtils.isPresent("example.domain.NoteStore", loader));
             assertEquals(
+                    features.contains("note"), ClassUtils.isPresent("run.iknow.back.search.SearchRequest", loader));
+            assertEquals(
                     features.contains("note"),
                     ClassUtils.isPresent("run.iknow.back.idempotency.JdbcIdempotency", loader));
             assertEquals(features.contains("note"), ClassUtils.isPresent("run.iknow.back.lock.Versioned", loader));
