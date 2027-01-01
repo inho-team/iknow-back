@@ -1,0 +1,152 @@
+iknow-back-audit public final class run.iknow.back.audit.AuditInfo extends java.lang.Record
+iknow-back-audit public final class run.iknow.back.audit.AuditStamp extends java.lang.Record
+iknow-back-audit run.iknow.back.audit.AuditInfo public final boolean equals(java.lang.Object);
+iknow-back-audit run.iknow.back.audit.AuditInfo public final int hashCode();
+iknow-back-audit run.iknow.back.audit.AuditInfo public final java.lang.String toString();
+iknow-back-audit run.iknow.back.audit.AuditInfo public run.iknow.back.audit.AuditInfo modified(run.iknow.back.audit.AuditStamp);
+iknow-back-audit run.iknow.back.audit.AuditInfo public run.iknow.back.audit.AuditInfo(java.lang.String, java.time.Instant, java.lang.String, java.time.Instant);
+iknow-back-audit run.iknow.back.audit.AuditInfo public run.iknow.back.audit.AuditInfo(run.iknow.back.audit.AuditStamp, run.iknow.back.audit.AuditStamp);
+iknow-back-audit run.iknow.back.audit.AuditInfo public run.iknow.back.audit.AuditStamp created();
+iknow-back-audit run.iknow.back.audit.AuditInfo public run.iknow.back.audit.AuditStamp updated();
+iknow-back-audit run.iknow.back.audit.AuditInfo public static run.iknow.back.audit.AuditInfo initial(run.iknow.back.audit.AuditStamp);
+iknow-back-audit run.iknow.back.audit.AuditStamp public final boolean equals(java.lang.Object);
+iknow-back-audit run.iknow.back.audit.AuditStamp public final int hashCode();
+iknow-back-audit run.iknow.back.audit.AuditStamp public final java.lang.String toString();
+iknow-back-audit run.iknow.back.audit.AuditStamp public java.lang.String actor();
+iknow-back-audit run.iknow.back.audit.AuditStamp public java.time.Instant at();
+iknow-back-audit run.iknow.back.audit.AuditStamp public run.iknow.back.audit.AuditStamp(java.lang.String, java.time.Instant);
+iknow-back-audit run.iknow.back.audit.AuditStamp public static run.iknow.back.audit.AuditStamp now(java.lang.String, java.time.Clock);
+iknow-back-clock auto run.iknow.back.clock.ClockAutoConfiguration
+iknow-back-clock property iknow.clock.enabled
+iknow-back-clock property iknow.clock.zone
+iknow-back-clock public class run.iknow.back.clock.ClockAutoConfiguration
+iknow-back-clock run.iknow.back.clock.ClockAutoConfiguration public run.iknow.back.clock.ClockAutoConfiguration();
+iknow-back-idempotency public final class run.iknow.back.idempotency.IdempotencyKey extends java.lang.Record
+iknow-back-idempotency public final class run.iknow.back.idempotency.IdempotencyResult extends java.lang.Record
+iknow-back-idempotency public final class run.iknow.back.idempotency.IdempotencyResult$Status extends java.lang.Enum<run.iknow.back.idempotency.IdempotencyResult$Status>
+iknow-back-idempotency public final class run.iknow.back.idempotency.JdbcIdempotency
+iknow-back-idempotency public interface run.iknow.back.idempotency.JdbcIdempotency$Work
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public final boolean equals(java.lang.Object);
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public final int hashCode();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public java.lang.String key();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public java.lang.String operation();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public java.lang.String scope();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public java.lang.String toString();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyKey public run.iknow.back.idempotency.IdempotencyKey(java.lang.String, java.lang.String, java.lang.String);
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public final boolean equals(java.lang.Object);
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public final int hashCode();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public java.lang.String toString();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public java.util.Optional<java.lang.String> reference();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public run.iknow.back.idempotency.IdempotencyResult$Status status();
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult public run.iknow.back.idempotency.IdempotencyResult(run.iknow.back.idempotency.IdempotencyResult$Status, java.util.Optional<java.lang.String>);
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult$Status public static final run.iknow.back.idempotency.IdempotencyResult$Status CONFLICT;
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult$Status public static final run.iknow.back.idempotency.IdempotencyResult$Status CREATED;
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult$Status public static final run.iknow.back.idempotency.IdempotencyResult$Status REPLAYED;
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult$Status public static run.iknow.back.idempotency.IdempotencyResult$Status valueOf(java.lang.String);
+iknow-back-idempotency run.iknow.back.idempotency.IdempotencyResult$Status public static run.iknow.back.idempotency.IdempotencyResult$Status[] values();
+iknow-back-idempotency run.iknow.back.idempotency.JdbcIdempotency public static run.iknow.back.idempotency.IdempotencyResult execute(java.sql.Connection, run.iknow.back.idempotency.IdempotencyKey, byte[], run.iknow.back.idempotency.JdbcIdempotency$Work) throws java.sql.SQLException;
+iknow-back-idempotency run.iknow.back.idempotency.JdbcIdempotency$Work public abstract java.lang.String run() throws java.sql.SQLException;
+iknow-back-optimistic-lock public final class run.iknow.back.lock.Versioned<T extends java.lang.Object> extends java.lang.Record
+iknow-back-optimistic-lock public interface run.iknow.back.lock.OptimisticSoftDeleteStore<ID extends java.lang.Object>
+iknow-back-optimistic-lock public interface run.iknow.back.lock.OptimisticStore<ID extends java.lang.Object, T extends java.lang.Object>
+iknow-back-optimistic-lock run.iknow.back.lock.OptimisticSoftDeleteStore public abstract boolean restoreIfVersion(ID, long, run.iknow.back.audit.AuditStamp);
+iknow-back-optimistic-lock run.iknow.back.lock.OptimisticSoftDeleteStore public abstract boolean softDeleteIfVersion(ID, long, run.iknow.back.audit.AuditStamp);
+iknow-back-optimistic-lock run.iknow.back.lock.OptimisticSoftDeleteStore public abstract java.util.Optional<run.iknow.back.lock.Versioned<run.iknow.back.audit.AuditStamp>> findVersionedDeletion(ID);
+iknow-back-optimistic-lock run.iknow.back.lock.OptimisticStore public abstract boolean updateIfVersion(T, long, run.iknow.back.audit.AuditStamp);
+iknow-back-optimistic-lock run.iknow.back.lock.OptimisticStore public abstract java.util.Optional<run.iknow.back.lock.Versioned<T>> findVersioned(ID);
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public T value();
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public final boolean equals(java.lang.Object);
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public final int hashCode();
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public final java.lang.String toString();
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public long version();
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public run.iknow.back.lock.Versioned(T, long);
+iknow-back-optimistic-lock run.iknow.back.lock.Versioned public run.iknow.back.lock.Versioned<T> next(T);
+iknow-back-pagination public final class run.iknow.back.pagination.PageRequest<K extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination public final class run.iknow.back.pagination.Slice<T extends java.lang.Object> extends java.lang.Record
+iknow-back-pagination run.iknow.back.pagination.PageRequest public <T extends java.lang.Object> run.iknow.back.pagination.Slice<T> slice(java.util.List<T>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int fetchLimit();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int offset();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public int size();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public java.util.Optional<K> after();
+iknow-back-pagination run.iknow.back.pagination.PageRequest public run.iknow.back.pagination.PageRequest(int, int, java.util.Optional<K>);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> after(K, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static <K extends java.lang.Object> run.iknow.back.pagination.PageRequest<K> numbered(int, int);
+iknow-back-pagination run.iknow.back.pagination.PageRequest public static final int MAX_SIZE = 100;
+iknow-back-pagination run.iknow.back.pagination.Slice public <K extends java.lang.Object> java.util.Optional<K> nextCursor(java.util.function.Function<? super T, ? extends K>);
+iknow-back-pagination run.iknow.back.pagination.Slice public boolean hasNext();
+iknow-back-pagination run.iknow.back.pagination.Slice public final boolean equals(java.lang.Object);
+iknow-back-pagination run.iknow.back.pagination.Slice public final int hashCode();
+iknow-back-pagination run.iknow.back.pagination.Slice public final java.lang.String toString();
+iknow-back-pagination run.iknow.back.pagination.Slice public java.util.List<T> items();
+iknow-back-pagination run.iknow.back.pagination.Slice public run.iknow.back.pagination.Slice(java.util.List<T>, boolean);
+iknow-back-security-headers auto run.iknow.back.headers.SecurityHeadersAutoConfiguration
+iknow-back-security-headers property iknow.security-headers.enabled
+iknow-back-security-headers public class run.iknow.back.headers.SecurityHeadersAutoConfiguration
+iknow-back-security-headers run.iknow.back.headers.SecurityHeadersAutoConfiguration public run.iknow.back.headers.SecurityHeadersAutoConfiguration();
+iknow-back-soft-delete public final class run.iknow.back.softdelete.SoftDeleteState extends java.lang.Record
+iknow-back-soft-delete public interface run.iknow.back.softdelete.SoftDeleteStore<ID extends java.lang.Object>
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public boolean deleted();
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public final boolean equals(java.lang.Object);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public final int hashCode();
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public final java.lang.String toString();
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public java.util.Optional<run.iknow.back.softdelete.SoftDeleteState> restore(run.iknow.back.audit.AuditStamp);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public java.util.Optional<run.iknow.back.softdelete.SoftDeleteState> softDelete(run.iknow.back.audit.AuditStamp);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public run.iknow.back.audit.AuditStamp updated();
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public run.iknow.back.softdelete.SoftDeleteState(boolean, run.iknow.back.audit.AuditStamp);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract boolean restore(ID, run.iknow.back.audit.AuditStamp);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract boolean softDelete(ID, run.iknow.back.audit.AuditStamp);
+iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract java.util.Optional<run.iknow.back.audit.AuditStamp> findDeletionById(ID);
+iknow-back-web-mvc auto run.iknow.back.web.WebMvcStandardsAutoConfiguration
+iknow-back-web-mvc property iknow.json-limit.bytes
+iknow-back-web-mvc property iknow.json-limit.enabled
+iknow-back-web-mvc property iknow.problem-details.enabled
+iknow-back-web-mvc property iknow.request-id.enabled
+iknow-back-web-mvc property iknow.request-id.trust-incoming
+iknow-back-web-mvc public class run.iknow.back.web.ApiException extends java.lang.RuntimeException
+iknow-back-web-mvc public class run.iknow.back.web.ProblemDetailsHandler extends org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+iknow-back-web-mvc public class run.iknow.back.web.RequestIdFilter extends org.springframework.web.filter.OncePerRequestFilter implements org.springframework.core.Ordered
+iknow-back-web-mvc public class run.iknow.back.web.WebMvcStandardsAutoConfiguration
+iknow-back-web-mvc public final class run.iknow.back.web.ProblemDetailsHandler$ProblemField extends java.lang.Record
+iknow-back-web-mvc public final class run.iknow.back.web.RequestIdLogging extends java.lang.Object implements org.springframework.context.ApplicationListener<org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent>, org.springframework.core.Ordered
+iknow-back-web-mvc run.iknow.back.web.ApiException public int status();
+iknow-back-web-mvc run.iknow.back.web.ApiException public java.lang.String code();
+iknow-back-web-mvc run.iknow.back.web.ApiException public run.iknow.back.web.ApiException(int, java.lang.String, java.lang.String);
+iknow-back-web-mvc run.iknow.back.web.ApiException public run.iknow.back.web.ApiException(int, java.lang.String, java.lang.String, java.lang.Throwable);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleExceptionInternal(java.lang.Exception, java.lang.Object, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleHandlerMethodValidationException(org.springframework.web.method.annotation.HandlerMethodValidationException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler protected org.springframework.http.ResponseEntity<java.lang.Object> handleMethodArgumentNotValid(org.springframework.web.bind.MethodArgumentNotValidException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public org.springframework.http.ResponseEntity<java.lang.Object> handleApiException(run.iknow.back.web.ApiException, org.springframework.web.context.request.WebRequest);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public org.springframework.http.ResponseEntity<java.lang.Object> handleUnexpected(java.lang.Exception, org.springframework.web.context.request.WebRequest) throws java.lang.Exception;
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public run.iknow.back.web.ProblemDetailsHandler();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public static final java.lang.String INTERNAL_ERROR = "INTERNAL_ERROR";
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler public static final java.lang.String VALIDATION_FAILED = "VALIDATION_FAILED";
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final boolean equals(java.lang.Object);
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final int hashCode();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public final java.lang.String toString();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String code();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String field();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public java.lang.String message();
+iknow-back-web-mvc run.iknow.back.web.ProblemDetailsHandler$ProblemField public run.iknow.back.web.ProblemDetailsHandler$ProblemField(java.lang.String, java.lang.String, java.lang.String);
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter protected void doFilterInternal(jakarta.servlet.http.HttpServletRequest, jakarta.servlet.http.HttpServletResponse, jakarta.servlet.FilterChain) throws jakarta.servlet.ServletException, java.io.IOException;
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public int getOrder();
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public run.iknow.back.web.RequestIdFilter(boolean);
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String ATTRIBUTE;
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String HEADER = "X-Request-Id";
+iknow-back-web-mvc run.iknow.back.web.RequestIdFilter public static final java.lang.String MDC_KEY = "requestId";
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public int getOrder();
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public run.iknow.back.web.RequestIdLogging();
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent);
+iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.context.ApplicationEvent);
+iknow-back-web-mvc run.iknow.back.web.WebMvcStandardsAutoConfiguration public run.iknow.back.web.WebMvcStandardsAutoConfiguration();
+module iknow-back-actuator
+module iknow-back-audit
+module iknow-back-clock
+module iknow-back-idempotency
+module iknow-back-optimistic-lock
+module iknow-back-pagination
+module iknow-back-security-headers
+module iknow-back-soft-delete
+module iknow-back-web-mvc

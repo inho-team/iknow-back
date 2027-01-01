@@ -4,18 +4,23 @@ import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.JPQLTemplates;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import com.querydsl.jpa.impl.JPAUpdateClause;
 import example.domain.Note;
+import example.domain.NoteSearch;
 import example.domain.NoteStore;
 import jakarta.persistence.EntityManager;
-import jakarta.persistence.LockModeType;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 import run.iknow.back.audit.AuditInfo;
 import run.iknow.back.audit.AuditStamp;
+import run.iknow.back.lock.Versioned;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.search.SearchRequest;
 
 @Repository
 @Transactional(readOnly = true)
@@ -43,44 +48,97 @@ public class JpaNoteStore implements NoteStore {
     @Override
     @Transactional
     public boolean update(Note note, AuditStamp stamp) {
-        return locked(note.id()).map(row -> row.update(note.topic(), stamp)).orElse(false);
+        return write(note, stamp, null);
+    }
+
+    @Override
+    @Transactional
+    public boolean updateIfVersion(Note note, long expectedVersion, AuditStamp stamp) {
+        return write(note, stamp, expectedVersion);
+    }
+
+    private boolean write(Note note, AuditStamp stamp, @Nullable Long expected) {
+        return mutation(note.id(), stamp, false, expected)
+                        .set(QNoteEntity.noteEntity.topic, note.topic())
+                        .execute()
+                == 1;
     }
 
     @Override
     @Transactional
     public boolean softDelete(Long id, AuditStamp stamp) {
-        return locked(id)
-                .flatMap(row -> row.state().softDelete(stamp).map(row::apply))
-                .orElse(false);
+        return changeDeletion(id, stamp, true, null);
+    }
+
+    @Override
+    @Transactional
+    public boolean softDeleteIfVersion(Long id, long expectedVersion, AuditStamp stamp) {
+        return changeDeletion(id, stamp, true, expectedVersion);
     }
 
     @Override
     @Transactional
     public boolean restore(Long id, AuditStamp stamp) {
-        return locked(id)
-                .flatMap(row -> row.state().restore(stamp).map(row::apply))
-                .orElse(false);
+        return changeDeletion(id, stamp, false, null);
     }
 
-    private Optional<NoteEntity> locked(long id) {
-        // Locking a managed entity alone does not refresh its cached modification time.
+    @Override
+    @Transactional
+    public boolean restoreIfVersion(Long id, long expectedVersion, AuditStamp stamp) {
+        return changeDeletion(id, stamp, false, expectedVersion);
+    }
+
+    private boolean changeDeletion(long id, AuditStamp stamp, boolean deleted, @Nullable Long expected) {
+        return mutation(id, stamp, !deleted, expected)
+                        .set(QNoteEntity.noteEntity.deleted, deleted)
+                        .execute()
+                == 1;
+    }
+
+    private JPAUpdateClause mutation(long id, AuditStamp stamp, boolean deleted, @Nullable Long expected) {
+        // Bulk JPQL bypasses automatic @Version handling. All reads use projections.
         entities.flush();
-        var row = entities.find(NoteEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
-        if (row == null) {
-            return Optional.empty();
+        var note = QNoteEntity.noteEntity;
+        var query = queries.update(note)
+                .set(note.updatedBy, stamp.actor())
+                .set(note.updatedAt, stamp.at())
+                .set(note.version, note.version.add(1L))
+                .where(note.id.eq(id), note.deleted.eq(deleted), note.updatedAt.loe(stamp.at()));
+        if (expected != null) {
+            query.where(note.version.eq(expected));
         }
-        entities.refresh(row);
-        return Optional.of(row);
+        return query;
+    }
+
+    @Override
+    public Optional<Versioned<Note>> findVersioned(Long id) {
+        var note = QNoteEntity.noteEntity;
+        return Optional.ofNullable(queries.select(note.topic, note.version)
+                        .from(note)
+                        .where(note.id.eq(id), note.deleted.isFalse())
+                        .fetchOne())
+                .map(row -> new Versioned<>(
+                        new Note(id, Objects.requireNonNull(row.get(note.topic))),
+                        Objects.requireNonNull(row.get(note.version))));
+    }
+
+    @Override
+    public Optional<Versioned<AuditStamp>> findVersionedDeletion(Long id) {
+        var note = QNoteEntity.noteEntity;
+        return Optional.ofNullable(queries.select(note.updatedBy, note.updatedAt, note.version)
+                        .from(note)
+                        .where(note.id.eq(id), note.deleted.isTrue())
+                        .fetchOne())
+                .map(row -> new Versioned<>(
+                        new AuditStamp(
+                                Objects.requireNonNull(row.get(note.updatedBy)),
+                                Objects.requireNonNull(row.get(note.updatedAt))),
+                        Objects.requireNonNull(row.get(note.version))));
     }
 
     @Override
     public Optional<AuditStamp> findDeletionById(Long id) {
-        var note = QNoteEntity.noteEntity;
-        return Optional.ofNullable(
-                queries.select(Projections.constructor(AuditStamp.class, note.updatedBy, note.updatedAt))
-                        .from(note)
-                        .where(note.id.eq(id), note.deleted.isTrue())
-                        .fetchOne());
+        return findVersionedDeletion(id).map(Versioned::value);
     }
 
     @Override
@@ -121,5 +179,31 @@ public class JpaNoteStore implements NoteStore {
                 .offset(request.offset())
                 .limit(request.fetchLimit())
                 .fetch());
+    }
+
+    @Override
+    public Slice<Note> search(SearchRequest<NoteSearch, Note> request) {
+        var note = QNoteEntity.noteEntity;
+        var query = activeNotes();
+        var criteria = request.criteria();
+        criteria.topic().ifPresent(topic -> query.where(note.topic.eq(topic)));
+        criteria.created().from().ifPresent(from -> query.where(note.createdAt.goe(from)));
+        criteria.created().until().ifPresent(until -> query.where(note.createdAt.lt(until)));
+        boolean desc = criteria.order().descending();
+        request.afterKey().ifPresent(key -> {
+            var idMatch = desc ? note.id.lt(key.id()) : note.id.gt(key.id());
+            if (criteria.byTopic()) {
+                var topicMatch = desc ? note.topic.lt(key.topic()) : note.topic.gt(key.topic());
+                query.where(topicMatch.or(note.topic.eq(key.topic()).and(idMatch)));
+            } else {
+                query.where(idMatch);
+            }
+        });
+        if (criteria.byTopic()) {
+            query.orderBy(desc ? note.topic.desc() : note.topic.asc());
+        }
+        query.orderBy(desc ? note.id.desc() : note.id.asc());
+        var page = request.page();
+        return page.slice(query.offset(page.offset()).limit(page.fetchLimit()).fetch());
     }
 }

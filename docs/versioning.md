@@ -1,6 +1,6 @@
 # 버전과 호환성
 
-Maven Central의 배포 기준은 1.5.0입니다. [모듈 표](spring.md)와 [변경 기록](../CHANGELOG.md)을 함께 관리합니다.
+Maven Central의 배포 기준은 1.5.0이며 1.6.0부터 1.8.0까지는 개발 후보입니다. [모듈 표](spring.md)와 [변경 기록](../CHANGELOG.md)을 함께 관리합니다.
 
 SemVer를 적용합니다. 공개 API·자동 구성 속성·오류 code를 삭제하거나 호환되지 않게 변경할 때는 major를 올립니다. 호환 기능 추가는 minor, 오류 수정은 patch에 반영합니다. 폐기 예정 기능은 대체 경로와 함께 최소 한 minor 동안 유지한 뒤 다음 major에서 제거합니다.
 

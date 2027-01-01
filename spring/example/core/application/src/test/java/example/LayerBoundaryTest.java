@@ -50,6 +50,8 @@ class LayerBoundaryTest {
                         "example.domain..",
                         "run.iknow.back.audit",
                         "run.iknow.back.pagination",
+                        "run.iknow.back.search",
+                        "run.iknow.back.lock",
                         "run.iknow.back.softdelete")
                 .check(MAIN);
     }
