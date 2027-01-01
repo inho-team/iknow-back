@@ -8,7 +8,7 @@ QAID 연동 프로젝트의 `settings.gradle`과 각 모듈의 의존성 선언�
 | `core/domain` | 업무 모델과 서비스가 필요로 하는 포트 인터페이스를 둡니다. JDK 타입을 사용하며 메모 기능을 켜면 `NoteStore`가 [페이징](pagination.md), [검색](search.md), [감사 정보](audit.md), [논리 삭제](soft-delete.md), [낙관적 잠금](optimistic-lock.md) 타입도 사용합니다. |
 | `client/<연동 대상>` | 외부 시스템을 호출할 때 모듈을 추가합니다. 연동용 포트는 도메인이 정의하고 어댑터가 구현합니다. |
 | `storage/<저장 방식>` | `storage/jdbc`에는 Spring의 `JdbcTemplate`으로 작성한 SQL을 두고, `storage/mybatis`에는 SQL 매퍼를 두고, `storage/jpa`에는 엔티티와 Querydsl 쿼리를 둡니다. 세 모듈은 각각 `core/domain`의 저장 포트를 구현합니다. |
-| `spring/support` (라이브러리 저장소) | 여러 서비스가 공유하는 시계와 보안 헤더의 소스를 둡니다. 소비 서비스는 필요한 라이브러리만 선택합니다. |
+| `spring/support` (라이브러리 저장소) | 여러 서비스가 공유하는 시계, 보안 헤더, MVC와 WebFlux 웹 표준 등의 소스를 둡니다. 소비 서비스는 필요한 라이브러리만 선택합니다. |
 
 ## JDBC만 사용하는 방법
 
@@ -102,4 +102,4 @@ export ORG_GRADLE_PROJECT_iknowRepository="file://$PWD/spring/build/repository"
 | MyBatis | Boot 4.0.6은 MyBatis Spring Boot Starter 4.0.1과 MyBatis-Spring 4.0.0을, Boot 4.1.1은 둘 다 4.1.0을 사용합니다. MyBatis는 공통으로 3.5.19입니다. 테스트에서 모든 Boot 런타임 모듈의 실제 버전이 선택한 버전과 같은지 확인합니다. [MyBatis의 Boot·Java 호환표](https://mybatis.org/spring-boot-starter/mybatis-spring-boot-autoconfigure/index.html) |
 | JPA·Querydsl | Jakarta Persistence 3.2.0, Hibernate ORM 7.4.5.Final, Querydsl 5.1.0을 사용합니다. `querydsl-jpa`와 `querydsl-apt`에 각각 `jakarta` 분류자를 지정합니다. [Spring Data JPA의 Querydsl 설정](https://docs.spring.io/spring-data/jpa/reference/repositories/core-extensions.html#core.extensions.querydsl) |
 
-후보 빌드와 `./spring/verify-consumer.sh`를 실행하면 공통 라이브러리를 로컬 Maven 저장소에 발행한 뒤 임시 디렉터리와 빈 Gradle 사용자 홈에서 각 저장 구성에 Actuator를 끄고 켜며 여덟 조합을 차례로 빌드합니다. 이어서 각 기능을 하나씩 제외한 다섯 조합과 전체 제외 조합을 검사합니다. 제외한 경로의 HTTP 404, 남은 기능의 동작, 외부 토큰과 소유자별 접근 권한을 확인합니다. 각 구성에서 실행 JAR, 런타임 의존성 및 기존 HTTP 계약을 확인합니다. 세 저장 구성에는 같은 테스트를 적용해 격리된 H2 DB에서 저장 후 조회, 없는 식별자 조회, 조건 검색과 정렬, 트랜잭션 롤백을 검증합니다. JPA 모듈은 JDK 17 컴파일러로 엔티티에서 Querydsl Q 타입을 생성합니다. JDK 21에서 예제를 실행할 때도 빌드 환경에 JDK 17이 필요합니다. [검증 및 Nexus 사용 방법](spring.md)
+후보 빌드와 `./spring/verify-consumer.sh`를 실행하면 공통 라이브러리를 로컬 Maven 저장소에 발행한 뒤 임시 디렉터리와 빈 Gradle 사용자 홈에서 [WebFlux 예제](webflux.md)를 검사하고, 각 저장 구성에 Actuator를 끄고 켜며 여덟 조합을 차례로 빌드합니다. 이어서 각 기능을 하나씩 제외한 다섯 조합과 전체 제외 조합을 검사합니다. 제외한 경로의 HTTP 404, 남은 기능의 동작, 외부 토큰과 소유자별 접근 권한을 확인합니다. 각 구성에서 실행 JAR, 런타임 의존성 및 기존 HTTP 계약을 확인합니다. 세 저장 구성에는 같은 테스트를 적용해 격리된 H2 DB에서 저장 후 조회, 없는 식별자 조회, 조건 검색과 정렬, 트랜잭션 롤백을 검증합니다. JPA 모듈은 JDK 17 컴파일러로 엔티티에서 Querydsl Q 타입을 생성합니다. JDK 21에서 예제를 실행할 때도 빌드 환경에 JDK 17이 필요합니다. [검증 및 Nexus 사용 방법](spring.md)
