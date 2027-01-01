@@ -36,6 +36,8 @@ import org.springframework.security.core.userdetails.MapReactiveUserDetailsServi
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.header.XFrameOptionsServerHttpHeadersWriter;
+import org.springframework.security.web.server.util.matcher.NegatedServerWebExchangeMatcher;
+import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -131,7 +133,8 @@ class WebFluxStandardsTest {
 
         @Bean
         SecurityWebFilterChain security(ServerHttpSecurity http, ObjectProvider<ProblemSecurityHandler> problems) {
-            http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+            // The body and method tests post to /notes without a token, so only that path is outside the chain.
+            http.securityMatcher(new NegatedServerWebExchangeMatcher(ServerWebExchangeMatchers.pathMatchers("/notes")))
                     .httpBasic(Customizer.withDefaults())
                     .headers(headers -> headers.frameOptions(
                             frame -> frame.mode(XFrameOptionsServerHttpHeadersWriter.Mode.SAMEORIGIN)))
@@ -142,8 +145,9 @@ class WebFluxStandardsTest {
                             .hasRole("ADMIN")
                             .anyExchange()
                             .permitAll());
-            problems.ifAvailable(handler -> http.exceptionHandling(
-                    errors -> errors.authenticationEntryPoint(handler).accessDeniedHandler(handler)));
+            problems.ifAvailable(handler -> http.csrf(csrf -> csrf.accessDeniedHandler(handler))
+                    .exceptionHandling(
+                            errors -> errors.authenticationEntryPoint(handler).accessDeniedHandler(handler)));
             return http.build();
         }
     }
@@ -281,6 +285,8 @@ class WebFluxStandardsTest {
                     problem(forbidden, 403, "FORBIDDEN").path("requestId").asString());
 
             problem(send(app, reader(), "/fail?kind=denied"), 403, "FORBIDDEN");
+            var withoutCsrfToken = reader().POST(HttpRequest.BodyPublishers.noBody());
+            problem(send(app, withoutCsrfToken, "/private"), 403, "FORBIDDEN");
             assertEquals("private", send(app, reader(), "/private").body());
         }
     }

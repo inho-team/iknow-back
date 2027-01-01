@@ -19,7 +19,7 @@ public class ExampleApplication {
 
     @Bean
     SecurityWebFilterChain security(ServerHttpSecurity http, ProblemSecurityHandler problems) {
-        return http.csrf(ServerHttpSecurity.CsrfSpec::disable)
+        return http.csrf(csrf -> csrf.accessDeniedHandler(problems))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(problems).accessDeniedHandler(problems))
                 .authorizeExchange(exchanges ->
                         exchanges.pathMatchers("/notes/**").permitAll().anyExchange().authenticated())
