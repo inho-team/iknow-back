@@ -61,6 +61,7 @@ test "$(sql -Atc "SELECT owner_id FROM workflow_token WHERE token_hash='test'")"
 test "$(sql -Atc 'SELECT count(*) FROM workflow_migration')" = "$((versions+2))"
 test "$(sql -Atc "SELECT deleted FROM example_note WHERE id=1 AND topic='existing' AND version=0")" = f
 test "$(sql -Atc "SELECT to_regclass('workflow_report') IS NOT NULL")" = t
+test "$(sql -Atc "SELECT count(*) FROM iknow_idempotency")" = 0
 dump_schema() {
     pg_dump -d "$PGDATABASE" -n "$schema" --schema-only --no-owner --no-privileges \
         -T "$schema.workflow_migration" > "$scratch/schema.raw"

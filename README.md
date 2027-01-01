@@ -2,11 +2,15 @@
 
 Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니다.
 
+[상용 서비스 도입 로드맵](docs/roadmap.md)
+
 [Spring Boot 멀티모듈 구조](docs/spring-modules.md) · [사용법](docs/usage.md) · [개발 및 오류 수정 기준](docs/development.md) · [보안 대응](docs/security.md)
 
 [등록자와 수정자를 기록하는 방법](docs/audit.md)
 
 [논리 삭제와 복구 방법](docs/soft-delete.md)
+
+[멱등성 키로 중복 요청 처리하기](docs/idempotency.md)
 
 [낙관적 잠금으로 동시 수정 충돌 처리하기](docs/optimistic-lock.md)
 

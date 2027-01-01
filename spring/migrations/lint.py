@@ -19,13 +19,16 @@ def check(source):
             continue
         if (FORBIDDEN.search(statement) or "\\" in statement
                 or not re.match(r"^\s*(create\s+(?:table|(?:unique\s+)?index)|alter\s+table\b.*?\badd)\b", statement, re.I | re.S)
-                or any(re.search(r"\bnot\s+null\b", col, re.I) and not re.search(r"\bdefault\b", col, re.I)
-                       for col in statement.split(","))):
+                or (re.match(r"^\s*alter\s+table\b", statement, re.I)
+                    and any(re.search(r"\bnot\s+null\b", col, re.I) and not re.search(r"\bdefault\b", col, re.I)
+                       for col in statement.split(",")))):
             raise ValueError("blocking or destructive DDL: " + statement.strip())
 
 
 if __name__ == "__main__":
-    for bad in ["DROP TABLE x", "ALTER TABLE x RENAME COLUMN a TO b", "ALTER TABLE x ALTER COLUMN a TYPE text",
+    check("CREATE TABLE IF NOT EXISTS x (id BIGINT NOT NULL, value TEXT NOT NULL)")
+    for bad in ["CREATE TABLE x (id int); ALTER TABLE x ADD value TEXT NOT NULL",
+                "DROP TABLE x", "ALTER TABLE x RENAME COLUMN a TO b", "ALTER TABLE x ALTER COLUMN a TYPE text",
                 "ALTER TABLE x ADD n int NOT NULL", "CREATE INDEX idx ON x(n)", "UPDATE x SET n=1",
                 "CREATE UNIQUE INDEX idx ON x(n)", "BEGIN; CREATE INDEX CONCURRENTLY idx ON x(n)"]:
         try:

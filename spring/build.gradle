@@ -25,6 +25,7 @@ subprojects {
             api project(':iknow-back-audit')
             api project(':iknow-back-soft-delete')
             api project(':iknow-back-optimistic-lock')
+            api project(':iknow-back-idempotency')
             api project(':iknow-back-clock')
             api project(':iknow-back-pagination')
             api project(':iknow-back-security-headers')
@@ -44,7 +45,7 @@ subprojects {
         if (name in ['iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
             dependencies { api project(':iknow-back-audit') }
         }
-        if (name in ['iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
+        if (name in ['iknow-back-idempotency', 'iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
             dependencies {
                 testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
                 testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -86,6 +87,7 @@ subprojects {
             name = project.name
             description = [
                 'iknow-back-bom': 'Dependency version management for iKnow Spring Boot libraries.',
+                'iknow-back-idempotency': 'Transactional idempotency for JDBC, MyBatis and JPA applications.',
                 'iknow-back-optimistic-lock': 'Versioned reads and conditional writes for Java applications.',
                 'iknow-back-soft-delete': 'Audited soft deletion and restoration for Java applications.',
                 'iknow-back-audit': 'Creation and modification metadata for Java applications.',

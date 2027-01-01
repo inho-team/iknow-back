@@ -27,6 +27,11 @@ dependencies {
             testImplementation project(':features:organization')
             testImplementation project(':features:jdbc')
         }
+        if (selected.contains('note')) {
+            implementation 'run.iknow.back:iknow-back-idempotency'
+            implementation 'org.springframework:spring-jdbc'
+            sourceSets.main.java.srcDir('src/notes/java')
+        }
         testImplementation 'org.springframework:spring-jdbc'
         runtimeOnly 'org.postgresql:postgresql'
         testImplementation 'org.springframework:spring-tx'
