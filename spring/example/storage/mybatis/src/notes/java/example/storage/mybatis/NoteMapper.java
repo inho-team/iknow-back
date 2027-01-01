@@ -33,12 +33,37 @@ public interface NoteMapper extends NoteStore {
     @Update(
             """
             UPDATE example_note SET topic = #{note.topic}, updated_by = #{stamp.actor}, updated_at = #{stamp.at}
-            WHERE id = #{note.id} AND updated_at <= #{stamp.at}
+            WHERE id = #{note.id} AND deleted = FALSE AND updated_at <= #{stamp.at}
             """)
     boolean update(@Param("note") Note note, @Param("stamp") AuditStamp stamp);
 
     @Override
-    @Select("SELECT created_by, created_at, updated_by, updated_at FROM example_note WHERE id = #{id}")
+    @Update(
+            """
+            UPDATE example_note SET deleted = TRUE, updated_by = #{stamp.actor}, updated_at = #{stamp.at}
+            WHERE id = #{id} AND deleted = FALSE AND updated_at <= #{stamp.at}
+            """)
+    boolean softDelete(@Param("id") Long id, @Param("stamp") AuditStamp stamp);
+
+    @Override
+    @Update(
+            """
+            UPDATE example_note SET deleted = FALSE, updated_by = #{stamp.actor}, updated_at = #{stamp.at}
+            WHERE id = #{id} AND deleted = TRUE AND updated_at <= #{stamp.at}
+            """)
+    boolean restore(@Param("id") Long id, @Param("stamp") AuditStamp stamp);
+
+    @Override
+    @Select("SELECT updated_by, updated_at FROM example_note WHERE id = #{id} AND deleted = TRUE")
+    @ConstructorArgs({
+        @Arg(column = "updated_by", javaType = String.class),
+        @Arg(column = "updated_at", javaType = Instant.class)
+    })
+    Optional<AuditStamp> findDeletionById(@Param("id") Long id);
+
+    @Override
+    @Select(
+            "SELECT created_by, created_at, updated_by, updated_at FROM example_note WHERE id = #{id} AND deleted = FALSE")
     @ConstructorArgs({
         @Arg(column = "created_by", javaType = String.class),
         @Arg(column = "created_at", javaType = Instant.class),
@@ -48,13 +73,13 @@ public interface NoteMapper extends NoteStore {
     Optional<AuditInfo> findAuditById(@Param("id") long id);
 
     @Override
-    @Select("SELECT id, topic FROM example_note WHERE id = #{id}")
+    @Select("SELECT id, topic FROM example_note WHERE id = #{id} AND deleted = FALSE")
     @Results(id = "note")
     @ConstructorArgs({@Arg(column = "id", javaType = long.class), @Arg(column = "topic", javaType = String.class)})
     Optional<Note> findById(@Param("id") long id);
 
     @Override
-    @Select("SELECT id, topic FROM example_note WHERE topic = #{topic} ORDER BY id")
+    @Select("SELECT id, topic FROM example_note WHERE topic = #{topic} AND deleted = FALSE ORDER BY id")
     @ResultMap("note")
     List<Note> findByTopic(@Param("topic") String topic);
 
@@ -66,7 +91,7 @@ public interface NoteMapper extends NoteStore {
     @Select(
             """
             <script>
-            SELECT id, topic FROM example_note WHERE topic = #{topic}
+            SELECT id, topic FROM example_note WHERE topic = #{topic} AND deleted = FALSE
             <if test="after != null">AND id &gt; #{after}</if>
             ORDER BY id LIMIT #{limit} OFFSET #{offset}
             </script>

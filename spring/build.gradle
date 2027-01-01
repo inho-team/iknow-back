@@ -23,6 +23,7 @@ subprojects {
         dependencies.constraints {
             api project(':iknow-back-actuator')
             api project(':iknow-back-audit')
+            api project(':iknow-back-soft-delete')
             api project(':iknow-back-clock')
             api project(':iknow-back-pagination')
             api project(':iknow-back-security-headers')
@@ -39,7 +40,10 @@ subprojects {
             toolchain.languageVersion = JavaLanguageVersion.of(17)
             withSourcesJar()
         }
-        if (name in ['iknow-back-audit', 'iknow-back-pagination']) {
+        if (name == 'iknow-back-soft-delete') {
+            dependencies { api project(':iknow-back-audit') }
+        }
+        if (name in ['iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete']) {
             dependencies {
                 testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
                 testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -81,6 +85,7 @@ subprojects {
             name = project.name
             description = [
                 'iknow-back-bom': 'Dependency version management for iKnow Spring Boot libraries.',
+                'iknow-back-soft-delete': 'Audited soft deletion and restoration for Java applications.',
                 'iknow-back-audit': 'Creation and modification metadata for Java applications.',
                 'iknow-back-pagination': 'Numbered and cursor pagination for Java applications.',
                 'iknow-back-clock': 'Spring Boot auto-configuration for an injectable UTC clock.',

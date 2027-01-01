@@ -40,7 +40,7 @@ record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
         return db.update(
                         """
                 UPDATE example_note SET topic = ?, updated_by = ?, updated_at = ?
-                WHERE id = ? AND updated_at <= ?
+                WHERE id = ? AND deleted = FALSE AND updated_at <= ?
                 """,
                         note.topic(),
                         stamp.actor(),
@@ -51,10 +51,49 @@ record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
     }
 
     @Override
+    public boolean softDelete(Long id, AuditStamp stamp) {
+        return changeDeletion(id, stamp, true);
+    }
+
+    @Override
+    public boolean restore(Long id, AuditStamp stamp) {
+        return changeDeletion(id, stamp, false);
+    }
+
+    private boolean changeDeletion(long id, AuditStamp stamp, boolean deleted) {
+        var at = stamp.at().atOffset(ZoneOffset.UTC);
+        return db.update(
+                        """
+                UPDATE example_note SET deleted = ?, updated_by = ?, updated_at = ?
+                WHERE id = ? AND deleted <> ? AND updated_at <= ?
+                """,
+                        deleted,
+                        stamp.actor(),
+                        at,
+                        id,
+                        deleted,
+                        at)
+                == 1;
+    }
+
+    @Override
+    public Optional<AuditStamp> findDeletionById(Long id) {
+        return db
+                .query(
+                        "SELECT updated_by, updated_at FROM example_note WHERE id = ? AND deleted = TRUE",
+                        (rs, row) -> new AuditStamp(
+                                rs.getString("updated_by"),
+                                rs.getObject("updated_at", OffsetDateTime.class).toInstant()),
+                        id)
+                .stream()
+                .findFirst();
+    }
+
+    @Override
     public Optional<AuditInfo> findAuditById(long id) {
         return db
                 .query(
-                        "SELECT created_by, created_at, updated_by, updated_at FROM example_note WHERE id = ?",
+                        "SELECT created_by, created_at, updated_by, updated_at FROM example_note WHERE id = ? AND deleted = FALSE",
                         (rs, row) -> new AuditInfo(
                                 rs.getString("created_by"),
                                 rs.getObject("created_at", OffsetDateTime.class).toInstant(),
@@ -67,26 +106,27 @@ record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
 
     @Override
     public Optional<Note> findById(long id) {
-        return db.query("SELECT id, topic FROM example_note WHERE id = ?", ROW, id).stream()
+        return db.query("SELECT id, topic FROM example_note WHERE id = ? AND deleted = FALSE", ROW, id).stream()
                 .findFirst();
     }
 
     @Override
     public List<Note> findByTopic(String topic) {
-        return db.query("SELECT id, topic FROM example_note WHERE topic = ? ORDER BY id", ROW, topic);
+        return db.query(
+                "SELECT id, topic FROM example_note WHERE topic = ? AND deleted = FALSE ORDER BY id", ROW, topic);
     }
 
     @Override
     public Slice<Note> pageByTopic(String topic, PageRequest<Long> request) {
         var rows = request.after().isPresent()
                 ? db.query(
-                        "SELECT id, topic FROM example_note WHERE topic = ? AND id > ? ORDER BY id LIMIT ?",
+                        "SELECT id, topic FROM example_note WHERE topic = ? AND deleted = FALSE AND id > ? ORDER BY id LIMIT ?",
                         ROW,
                         topic,
                         request.after().orElseThrow(),
                         request.fetchLimit())
                 : db.query(
-                        "SELECT id, topic FROM example_note WHERE topic = ? ORDER BY id LIMIT ? OFFSET ?",
+                        "SELECT id, topic FROM example_note WHERE topic = ? AND deleted = FALSE ORDER BY id LIMIT ? OFFSET ?",
                         ROW,
                         topic,
                         request.fetchLimit(),

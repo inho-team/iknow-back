@@ -1,6 +1,8 @@
 package example.storage.jpa;
 
+import com.querydsl.core.types.Projections;
 import com.querydsl.jpa.JPQLTemplates;
+import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import example.domain.Note;
 import example.domain.NoteStore;
@@ -41,42 +43,83 @@ public class JpaNoteStore implements NoteStore {
     @Override
     @Transactional
     public boolean update(Note note, AuditStamp stamp) {
+        return locked(note.id()).map(row -> row.update(note.topic(), stamp)).orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public boolean softDelete(Long id, AuditStamp stamp) {
+        return locked(id)
+                .flatMap(row -> row.state().softDelete(stamp).map(row::apply))
+                .orElse(false);
+    }
+
+    @Override
+    @Transactional
+    public boolean restore(Long id, AuditStamp stamp) {
+        return locked(id)
+                .flatMap(row -> row.state().restore(stamp).map(row::apply))
+                .orElse(false);
+    }
+
+    private Optional<NoteEntity> locked(long id) {
         // Locking a managed entity alone does not refresh its cached modification time.
         entities.flush();
-        var row = entities.find(NoteEntity.class, note.id(), LockModeType.PESSIMISTIC_WRITE);
+        var row = entities.find(NoteEntity.class, id, LockModeType.PESSIMISTIC_WRITE);
         if (row == null) {
-            return false;
+            return Optional.empty();
         }
         entities.refresh(row);
-        return row.update(note.topic(), stamp);
+        return Optional.of(row);
+    }
+
+    @Override
+    public Optional<AuditStamp> findDeletionById(Long id) {
+        var note = QNoteEntity.noteEntity;
+        return Optional.ofNullable(
+                queries.select(Projections.constructor(AuditStamp.class, note.updatedBy, note.updatedAt))
+                        .from(note)
+                        .where(note.id.eq(id), note.deleted.isTrue())
+                        .fetchOne());
     }
 
     @Override
     public Optional<AuditInfo> findAuditById(long id) {
-        return Optional.ofNullable(entities.find(NoteEntity.class, id)).map(NoteEntity::audit);
+        var note = QNoteEntity.noteEntity;
+        return Optional.ofNullable(queries.select(Projections.constructor(
+                        AuditInfo.class, note.createdBy, note.createdAt, note.updatedBy, note.updatedAt))
+                .from(note)
+                .where(note.id.eq(id), note.deleted.isFalse())
+                .fetchOne());
+    }
+
+    private JPAQuery<Note> activeNotes() {
+        var note = QNoteEntity.noteEntity;
+        return queries.select(Projections.constructor(Note.class, note.id, note.topic))
+                .from(note)
+                .where(note.deleted.isFalse());
     }
 
     @Override
     public Optional<Note> findById(long id) {
-        return Optional.ofNullable(entities.find(NoteEntity.class, id)).map(NoteEntity::toDomain);
+        return Optional.ofNullable(
+                activeNotes().where(QNoteEntity.noteEntity.id.eq(id)).fetchOne());
     }
 
     @Override
     public List<Note> findByTopic(String topic) {
         var note = QNoteEntity.noteEntity;
-        return queries.selectFrom(note).where(note.topic.eq(topic)).orderBy(note.id.asc()).fetch().stream()
-                .map(NoteEntity::toDomain)
-                .toList();
+        return activeNotes().where(note.topic.eq(topic)).orderBy(note.id.asc()).fetch();
     }
 
     @Override
     public Slice<Note> pageByTopic(String topic, PageRequest<Long> request) {
         var note = QNoteEntity.noteEntity;
-        var query = queries.selectFrom(note).where(note.topic.eq(topic));
+        var query = activeNotes().where(note.topic.eq(topic));
         request.after().ifPresent(key -> query.where(note.id.gt(key)));
-        var rows = query.orderBy(note.id.asc()).offset(request.offset()).limit(request.fetchLimit()).fetch().stream()
-                .map(NoteEntity::toDomain)
-                .toList();
-        return request.slice(rows);
+        return request.slice(query.orderBy(note.id.asc())
+                .offset(request.offset())
+                .limit(request.fetchLimit())
+                .fetch());
     }
 }
