@@ -4,9 +4,13 @@
 
 ## 모듈 추가하기
 
-1.4.0은 로컬 후보 버전입니다. [후보 저장소를 설정](spring.md#후보-버전-검증)한 뒤 다음 의존성을 추가합니다. 공개 인터페이스에 감사 타입을 사용한다면 [예제 도메인](../spring/example/core/domain/build.gradle)처럼 `api`로 선언합니다.
+[Maven Central](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-audit/1.4.0/)에서 감사 모듈을 가져오려면 다음과 같이 설정합니다. 공개 인터페이스에 감사 타입을 사용한다면 [예제 도메인](../spring/example/core/domain/build.gradle)처럼 `api`로 선언합니다.
 
 ```groovy
+repositories {
+    mavenCentral()
+}
+
 dependencies {
     implementation platform('run.iknow.back:iknow-back-bom:1.4.0')
     implementation 'run.iknow.back:iknow-back-audit'

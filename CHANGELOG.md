@@ -1,6 +1,8 @@
 # 변경 기록
 
-## 미출시 · 1.4.0 후보
+## 1.4.0
+
+[Maven Central 배포 파일](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-bom/1.4.0/)의 [체크섬](spring/SHA256SUMS-1.4.0)을 검증했습니다.
 
 - `iknow-back-audit`을 추가했습니다. JDBC, MyBatis, JPA에서 등록 정보와 마지막 수정 정보를 관리합니다.
 - 독립 예제에 감사 열 네 개를 추가했습니다. [업그레이드 안내](docs/upgrading/1.4.0.md)를 참고합니다.
