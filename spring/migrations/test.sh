@@ -10,6 +10,8 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"; sql -c "DROP SCHEMA $schema CASCADE"' EXIT
 export PGOPTIONS="-c search_path=$schema"
 sql -f ../example/core/application/src/storage/resources/schema.sql
+sql -c "INSERT INTO example_note (id, topic, created_by, created_at, updated_by, updated_at)
+        VALUES (1, 'existing', 'writer', CURRENT_TIMESTAMP, 'writer', CURRENT_TIMESTAMP)"
 sql -c "INSERT INTO workflow_item VALUES ('n','alice','note','k','first','edited',2);
         INSERT INTO workflow_token VALUES ('test','alice',CURRENT_TIMESTAMP);
         CREATE TABLE workflow_report (conflict int)"
@@ -57,6 +59,7 @@ sql -c "DROP INDEX workflow_probe; DELETE FROM workflow_migration WHERE version=
 test "$(sql -Atc "SELECT current_value FROM workflow_item WHERE id='n' AND revision=2")" = edited
 test "$(sql -Atc "SELECT owner_id FROM workflow_token WHERE token_hash='test'")" = alice
 test "$(sql -Atc 'SELECT count(*) FROM workflow_migration')" = "$((versions+2))"
+test "$(sql -Atc "SELECT deleted FROM example_note WHERE id=1 AND topic='existing'")" = f
 test "$(sql -Atc "SELECT to_regclass('workflow_report') IS NOT NULL")" = t
 dump_schema() {
     pg_dump -d "$PGDATABASE" -n "$schema" --schema-only --no-owner --no-privileges \

@@ -45,7 +45,12 @@ class LayerBoundaryTest {
                 .doNotHaveSimpleName("package-info")
                 .should()
                 .onlyDependOnClassesThat()
-                .resideInAnyPackage("java..", "example.domain..", "run.iknow.back.audit", "run.iknow.back.pagination")
+                .resideInAnyPackage(
+                        "java..",
+                        "example.domain..",
+                        "run.iknow.back.audit",
+                        "run.iknow.back.pagination",
+                        "run.iknow.back.softdelete")
                 .check(MAIN);
     }
 

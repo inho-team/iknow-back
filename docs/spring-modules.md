@@ -5,7 +5,7 @@ QAID 연동 프로젝트의 `settings.gradle`과 각 모듈의 의존성 선언�
 | 디렉터리 | 책임과 의존 방향 |
 | --- | --- |
 | `core/application` | Spring Boot를 시작하고 HTTP 요청과 설정을 처리합니다. 도메인을 호출하고 사용할 어댑터를 조립합니다. 실행 가능한 JAR은 이 모듈에서 만듭니다. |
-| `core/domain` | 업무 모델과 서비스가 필요로 하는 포트 인터페이스를 둡니다. JDK 타입을 사용하며 메모 기능을 켜면 `NoteStore`가 [공통 페이징 타입](pagination.md)과 [감사 정보 타입](audit.md)도 사용합니다. |
+| `core/domain` | 업무 모델과 서비스가 필요로 하는 포트 인터페이스를 둡니다. JDK 타입을 사용하며 메모 기능을 켜면 `NoteStore`가 [페이징](pagination.md), [감사 정보](audit.md), [논리 삭제](soft-delete.md) 타입도 사용합니다. |
 | `client/<연동 대상>` | 외부 시스템을 호출할 때 모듈을 추가합니다. 연동용 포트는 도메인이 정의하고 어댑터가 구현합니다. |
 | `storage/<저장 방식>` | `storage/jdbc`에는 Spring의 `JdbcTemplate`으로 작성한 SQL을 두고, `storage/mybatis`에는 SQL 매퍼를 두고, `storage/jpa`에는 엔티티와 Querydsl 쿼리를 둡니다. 세 모듈은 각각 `core/domain`의 저장 포트를 구현합니다. |
 | `spring/support` (라이브러리 저장소) | 여러 서비스가 공유하는 시계와 보안 헤더의 소스를 둡니다. 소비 서비스는 필요한 라이브러리만 선택합니다. |
@@ -49,7 +49,7 @@ Pitter의 폴더별 허용 목록과 순환 검사 방식을 [Gradle 프로젝�
 
 ### ArchUnit 클래스 검사
 
-`core/application`의 `LayerBoundaryTest`는 테스트 클래스를 제외한 실제 클래스 경로를 읽습니다. 도메인은 JDK, 도메인, 페이징 및 감사 정보 타입에만 의존하며 저장 어댑터는 자기 패키지와 지정된 포트만 참조합니다. 컨트롤러와 예외 처리기는 JDBC·DataSource·트랜잭션·저장 구현에 접근하지 않습니다. `WorkflowLimits`, `Quota`, `JdbcQuota`에는 함수형 콜백을 전달하지 않습니다. 사용하지 않는 기능의 클래스는 해당 조합에 없으므로 전체 구성에서도 반드시 실행합니다.
+`core/application`의 `LayerBoundaryTest`는 테스트 클래스를 제외한 실제 클래스 경로를 읽습니다. 도메인은 JDK, 도메인, 페이징, 감사 정보 및 논리 삭제 타입에만 의존하며 저장 어댑터는 자기 패키지와 지정된 포트만 참조합니다. 컨트롤러와 예외 처리기는 JDBC·DataSource·트랜잭션·저장 구현에 접근하지 않습니다. `WorkflowLimits`, `Quota`, `JdbcQuota`에는 함수형 콜백을 전달하지 않습니다. 사용하지 않는 기능의 클래스는 해당 조합에 없으므로 전체 구성에서도 반드시 실행합니다.
 
 ## QAID에서 가져온 경계
 

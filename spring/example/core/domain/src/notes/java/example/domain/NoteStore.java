@@ -7,8 +7,9 @@ import run.iknow.back.audit.AuditInfo;
 import run.iknow.back.audit.AuditStamp;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
+import run.iknow.back.softdelete.SoftDeleteStore;
 
-public interface NoteStore {
+public interface NoteStore extends SoftDeleteStore<Long> {
     default void save(Note note) {
         insert(note, AuditStamp.now("system", Clock.systemUTC()));
     }
