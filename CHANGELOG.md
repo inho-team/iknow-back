@@ -1,6 +1,8 @@
 # 변경 기록
 
-## 미출시 · 1.5.0 후보
+## 1.5.0
+
+[Maven Central 배포 파일](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-bom/1.5.0/)의 [체크섬](spring/SHA256SUMS-1.5.0)을 검증했습니다.
 
 - `iknow-back-soft-delete`를 추가했습니다. JDBC, MyBatis, JPA 예제에서 삭제한 행을 일반 조회와 페이징에서 제외하고 복구할 수 있습니다.
 - 기존 예제 테이블의 변경 사항은 [업그레이드 안내](docs/upgrading/1.5.0.md)를 참고합니다.

@@ -1,8 +1,12 @@
 # JDBC, MyBatis, JPA에서 논리 삭제와 복구하기
 
-`iknow-back-soft-delete`는 행을 유지하면서 일반 조회와 수정에서 제외하는 규칙을 제공합니다. 1.5.0은 로컬 후보 버전입니다. [후보 저장소](spring.md#후보-버전-검증)를 준비하고 다음 의존성을 추가합니다.
+`iknow-back-soft-delete`는 행을 유지하면서 일반 조회와 수정에서 제외하는 규칙을 제공합니다. [Maven Central](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-soft-delete/1.5.0/)에서 1.5.0을 가져오려면 다음과 같이 설정합니다.
 
 ```groovy
+repositories {
+    mavenCentral()
+}
+
 dependencies {
     implementation platform('run.iknow.back:iknow-back-bom:1.5.0')
     implementation 'run.iknow.back:iknow-back-soft-delete'
