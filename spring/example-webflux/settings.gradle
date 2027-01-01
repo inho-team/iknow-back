@@ -1,0 +1,21 @@
+rootProject.name = 'independent-webflux-consumer'
+dependencyResolutionManagement {
+    repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'iknow'
+                    def location = providers.gradleProperty('iknowRepository').get()
+                    url = location.startsWith('file:///') && location.contains(' ') ?
+                        new File(location.substring(7)).toURI() : uri(location)
+                    allowInsecureProtocol = url.scheme == 'http' && url.host == '127.0.0.1'
+                    if ((url.scheme == 'https' || allowInsecureProtocol) && providers.gradleProperty('iknowUsername').isPresent()) {
+                        credentials(PasswordCredentials)
+                    }
+                }
+            }
+            filter { includeGroup 'run.iknow.back' }
+        }
+        mavenCentral()
+    }
+}

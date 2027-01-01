@@ -31,6 +31,7 @@ subprojects {
             api project(':iknow-back-search')
             api project(':iknow-back-security-headers')
             api project(':iknow-back-web-mvc')
+            api project(':iknow-back-webflux')
         }
     } else if (name != 'iknow-back-java-conventions') {
         apply plugin: 'java-library'
@@ -75,9 +76,35 @@ subprojects {
                 testImplementation 'org.junit.jupiter:junit-jupiter'
                 testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
             }
+        }
+        if (name == 'iknow-back-security-headers') {
+            dependencies {
+                compileOnly 'org.springframework:spring-webflux'
+                testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
+            }
+        }
+        if (name == 'iknow-back-webflux') {
+            dependencies {
+                // Shares ApiException and the log correlation setting. That JAR brings no servlet dependency.
+                api project(':iknow-back-web-mvc')
+                implementation 'io.micrometer:context-propagation:1.2.1'
+                compileOnly 'org.springframework:spring-webflux'
+                compileOnly 'org.springframework.security:spring-security-web'
+                compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
+                compileOnly 'org.slf4j:slf4j-api'
+                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+                testImplementation project(':iknow-back-security-headers')
+                testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
+                testImplementation 'org.springframework.boot:spring-boot-starter-validation'
+                testImplementation 'org.springframework.boot:spring-boot-starter-security'
+                testImplementation 'org.junit.jupiter:junit-jupiter'
+                testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+            }
+        }
+        if (name in ['iknow-back-web-mvc', 'iknow-back-webflux', 'iknow-back-security-headers']) {
             tasks.named('test') {
                 useJUnitPlatform()
-                if (project.name == 'iknow-back-web-mvc') {
+                if (project.name != 'iknow-back-security-headers') {
                     def contract = rootProject.file('contract/openapi.json')
                     inputs.file(contract)
                     systemProperty 'openapi.snapshot', contract.absolutePath
@@ -101,6 +128,7 @@ subprojects {
                 'iknow-back-actuator': 'Spring Boot Actuator integration for iKnow services.',
                 'iknow-back-security-headers': 'HTTP security header defaults for Spring Boot services.',
                 'iknow-back-web-mvc': 'Spring MVC request tracing and error handling for iKnow.',
+                'iknow-back-webflux': 'Spring WebFlux request tracing and error handling for iKnow.',
                 'iknow-back-java-conventions': 'Gradle conventions for iKnow Java projects.'
             ][project.name]
             developers {
