@@ -11,7 +11,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[1] / "spring"
 GROUP = "run.iknow.back"
 PLUGIN = GROUP + ".java-conventions"
-LIBS = {"iknow-back-" + name for name in ("actuator", "audit", "clock", "pagination", "security-headers", "soft-delete", "web-mvc")}
+LIBS = {"iknow-back-" + name for name in ("actuator", "audit", "clock", "optimistic-lock", "pagination", "security-headers", "soft-delete", "web-mvc")}
 
 
 def artifacts(repo, version):

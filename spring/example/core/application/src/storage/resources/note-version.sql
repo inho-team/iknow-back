@@ -1,0 +1,1 @@
+ALTER TABLE example_note ADD COLUMN IF NOT EXISTS version BIGINT NOT NULL DEFAULT 0 CHECK (version >= 0);

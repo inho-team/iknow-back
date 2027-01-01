@@ -5,11 +5,10 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
-import java.util.Objects;
 import org.jspecify.annotations.Nullable;
 import run.iknow.back.audit.AuditStamp;
-import run.iknow.back.softdelete.SoftDeleteState;
 
 // Hibernate reads persisted fields reflectively. Querydsl reads use projections to avoid stale entities.
 @SuppressWarnings("UnusedVariable")
@@ -18,6 +17,10 @@ import run.iknow.back.softdelete.SoftDeleteState;
 public class NoteEntity {
     @Id
     private long id;
+
+    @Version
+    @Column(nullable = false)
+    private long version;
 
     @Column(nullable = false)
     private @Nullable String topic;
@@ -44,27 +47,5 @@ public class NoteEntity {
         this.topic = note.topic();
         createdBy = updatedBy = stamp.actor();
         createdAt = updatedAt = stamp.at();
-    }
-
-    SoftDeleteState state() {
-        return new SoftDeleteState(
-                deleted, new AuditStamp(Objects.requireNonNull(updatedBy), Objects.requireNonNull(updatedAt)));
-    }
-
-    boolean apply(SoftDeleteState next) {
-        deleted = next.deleted();
-        updatedBy = next.updated().actor();
-        updatedAt = next.updated().at();
-        return true;
-    }
-
-    boolean update(String value, AuditStamp stamp) {
-        if (deleted || stamp.at().isBefore(Objects.requireNonNull(updatedAt))) {
-            return false;
-        }
-        topic = value;
-        updatedBy = stamp.actor();
-        updatedAt = stamp.at();
-        return true;
     }
 }

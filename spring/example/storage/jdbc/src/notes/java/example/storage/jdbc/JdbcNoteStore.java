@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Component;
 import run.iknow.back.audit.AuditInfo;
 import run.iknow.back.audit.AuditStamp;
+import run.iknow.back.lock.Versioned;
 import run.iknow.back.pagination.PageRequest;
 import run.iknow.back.pagination.Slice;
 
@@ -35,58 +36,100 @@ record JdbcNoteStore(JdbcTemplate db) implements NoteStore {
     }
 
     @Override
+    public Optional<Versioned<Note>> findVersioned(Long id) {
+        return db
+                .query(
+                        "SELECT id, topic, version FROM example_note WHERE id = ? AND deleted = FALSE",
+                        (rs, row) -> new Versioned<>(
+                                new Note(rs.getLong("id"), rs.getString("topic")), rs.getLong("version")),
+                        id)
+                .stream()
+                .findFirst();
+    }
+
+    @Override
+    public Optional<Versioned<AuditStamp>> findVersionedDeletion(Long id) {
+        return db
+                .query(
+                        "SELECT updated_by, updated_at, version FROM example_note WHERE id = ? AND deleted = TRUE",
+                        (rs, row) -> new Versioned<>(
+                                new AuditStamp(
+                                        rs.getString("updated_by"),
+                                        rs.getObject("updated_at", OffsetDateTime.class)
+                                                .toInstant()),
+                                rs.getLong("version")),
+                        id)
+                .stream()
+                .findFirst();
+    }
+
+    @Override
     public boolean update(Note note, AuditStamp stamp) {
+        return write(note, stamp, null);
+    }
+
+    @Override
+    public boolean updateIfVersion(Note note, long expectedVersion, AuditStamp stamp) {
+        return write(note, stamp, expectedVersion);
+    }
+
+    private boolean write(Note note, AuditStamp stamp, @org.jspecify.annotations.Nullable Long expected) {
         var at = stamp.at().atOffset(ZoneOffset.UTC);
         return db.update(
                         """
-                UPDATE example_note SET topic = ?, updated_by = ?, updated_at = ?
-                WHERE id = ? AND deleted = FALSE AND updated_at <= ?
+                UPDATE example_note SET topic = ?, updated_by = ?, updated_at = ?, version = version + 1
+                WHERE id = ? AND deleted = FALSE AND updated_at <= ? AND version = COALESCE(?, version)
                 """,
                         note.topic(),
                         stamp.actor(),
                         at,
                         note.id(),
-                        at)
+                        at,
+                        expected)
                 == 1;
     }
 
     @Override
     public boolean softDelete(Long id, AuditStamp stamp) {
-        return changeDeletion(id, stamp, true);
+        return changeDeletion(id, stamp, true, null);
+    }
+
+    @Override
+    public boolean softDeleteIfVersion(Long id, long expectedVersion, AuditStamp stamp) {
+        return changeDeletion(id, stamp, true, expectedVersion);
     }
 
     @Override
     public boolean restore(Long id, AuditStamp stamp) {
-        return changeDeletion(id, stamp, false);
+        return changeDeletion(id, stamp, false, null);
     }
 
-    private boolean changeDeletion(long id, AuditStamp stamp, boolean deleted) {
+    @Override
+    public boolean restoreIfVersion(Long id, long expectedVersion, AuditStamp stamp) {
+        return changeDeletion(id, stamp, false, expectedVersion);
+    }
+
+    private boolean changeDeletion(
+            long id, AuditStamp stamp, boolean deleted, @org.jspecify.annotations.Nullable Long expected) {
         var at = stamp.at().atOffset(ZoneOffset.UTC);
         return db.update(
                         """
-                UPDATE example_note SET deleted = ?, updated_by = ?, updated_at = ?
-                WHERE id = ? AND deleted <> ? AND updated_at <= ?
+                UPDATE example_note SET deleted = ?, updated_by = ?, updated_at = ?, version = version + 1
+                WHERE id = ? AND deleted <> ? AND updated_at <= ? AND version = COALESCE(?, version)
                 """,
                         deleted,
                         stamp.actor(),
                         at,
                         id,
                         deleted,
-                        at)
+                        at,
+                        expected)
                 == 1;
     }
 
     @Override
     public Optional<AuditStamp> findDeletionById(Long id) {
-        return db
-                .query(
-                        "SELECT updated_by, updated_at FROM example_note WHERE id = ? AND deleted = TRUE",
-                        (rs, row) -> new AuditStamp(
-                                rs.getString("updated_by"),
-                                rs.getObject("updated_at", OffsetDateTime.class).toInstant()),
-                        id)
-                .stream()
-                .findFirst();
+        return findVersionedDeletion(id).map(Versioned::value);
     }
 
     @Override

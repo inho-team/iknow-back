@@ -5,7 +5,7 @@ v=$(sed -n 's/^version=//p' gradle.properties)
 test -n "$v"
 grep -Fx "iknowStandardVersion=$v" example/gradle.properties
 base=build/repository/run/iknow/back
-for name in bom java-conventions actuator audit clock pagination security-headers soft-delete web-mvc; do
+for name in bom java-conventions actuator audit clock optimistic-lock pagination security-headers soft-delete web-mvc; do
   test -s "$base/iknow-back-$name/$v/iknow-back-$name-$v.pom"
 done
 test -s "$base/java-conventions/run.iknow.back.java-conventions.gradle.plugin/$v/run.iknow.back.java-conventions.gradle.plugin-$v.pom"

@@ -8,6 +8,8 @@ Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니
 
 [논리 삭제와 복구 방법](docs/soft-delete.md)
 
+[낙관적 잠금으로 동시 수정 충돌 처리하기](docs/optimistic-lock.md)
+
 [JDBC, MyBatis, JPA에서 공통 페이징을 사용하는 방법](docs/pagination.md)
 
 [사용자별 메모와 보고서 작업을 저장하는 방법](docs/workflows.md)

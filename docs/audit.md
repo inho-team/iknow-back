@@ -42,7 +42,7 @@ boolean changed = store.update(new Note(10, "수정본"), edit);
 - 작업자 ID는 최대 128자입니다. 빈 값과 양끝 공백, 제어 문자는 허용하지 않습니다. 기존 예제의 `save(note)`는 호환성을 위해 `system`과 시스템 UTC 시계를 사용합니다. 사용자 작업은 `insert(note, stamp)`를 사용합니다.
 - 시각은 `Instant`로 표현하고 마이크로초 미만을 버립니다. 직접 도메인 모델에 감사 정보를 넣을 때는 `AuditInfo.initial(stamp)`로 생성하고 `audit.modified(edit)`로 새 값을 만듭니다. 현재 수정 시각보다 이른 값을 전달하면 예외가 발생합니다.
 - 예제의 `update`는 대상 행이 없거나 요청 시각이 저장된 수정 시각보다 이르면 `false`를 반환합니다. 같은 시각은 허용합니다. 동시 편집 충돌을 모두 감지해야 한다면 별도의 버전 열과 비교 조건을 사용합니다.
-- [JDBC](../spring/example/storage/jdbc/src/notes/java/example/storage/jdbc/JdbcNoteStore.java)와 [MyBatis](../spring/example/storage/mybatis/src/notes/java/example/storage/mybatis/NoteMapper.java)는 수정 시각 조건을 UPDATE 문에 넣습니다. [JPA](../spring/example/storage/jpa/src/notes/java/example/storage/jpa/JpaNoteStore.java)는 행을 잠그고 최신 값을 다시 읽습니다. 세 구현 모두 호출자의 트랜잭션에서 본문과 감사 정보를 함께 처리합니다.
+- [JDBC](../spring/example/storage/jdbc/src/notes/java/example/storage/jdbc/JdbcNoteStore.java)와 [MyBatis](../spring/example/storage/mybatis/src/notes/java/example/storage/mybatis/NoteMapper.java)는 수정 시각 조건을 UPDATE 문에 넣습니다. [JPA](../spring/example/storage/jpa/src/notes/java/example/storage/jpa/JpaNoteStore.java)는 1.6.0 후보부터 Querydsl로 수정 시각 조건을 UPDATE 문에 넣습니다. 세 구현 모두 호출자의 트랜잭션에서 본문과 감사 정보를 함께 처리합니다.
 
 ## 기존 테이블에 적용하기
 

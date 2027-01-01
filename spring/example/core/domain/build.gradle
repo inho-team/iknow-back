@@ -4,6 +4,7 @@ if (rootProject.workflowFeatures.note) {
     sourceSets.main.java.srcDir('src/notes/java')
     dependencies {
         api platform("run.iknow.back:iknow-back-bom:${providers.gradleProperty('iknowStandardVersion').get()}")
+        api 'run.iknow.back:iknow-back-optimistic-lock'
         api 'run.iknow.back:iknow-back-soft-delete'
         api 'run.iknow.back:iknow-back-pagination'
     }

@@ -45,6 +45,6 @@ ALTER TABLE example_note ADD COLUMN deleted BOOLEAN NOT NULL DEFAULT FALSE;
 단건, 목록, 건수와 페이징 쿼리에 `deleted = FALSE`를 적용합니다. 정렬과 페이지 범위 계산 전에 필터링해야 삭제된 행이 한 페이지의 자리를 차지하지 않습니다. 삭제한 행의 기본 키와 고유 키는 그대로 남습니다.
 
 - [JDBC](../spring/example/storage/jdbc/src/notes/java/example/storage/jdbc/JdbcNoteStore.java)와 [MyBatis](../spring/example/storage/mybatis/src/notes/java/example/storage/mybatis/NoteMapper.java)는 현재 상태와 수정 시각을 한 UPDATE의 조건으로 검사합니다. MyBatis 예제는 트랜잭션 안에서 같은 쿼리를 다시 실행할 때 이전 결과를 재사용하지 않도록 로컬 캐시 범위를 STATEMENT로 설정합니다.
-- [JPA](../spring/example/storage/jpa/src/notes/java/example/storage/jpa/JpaNoteStore.java)는 행을 잠그고 최신 상태를 읽은 뒤 `SoftDeleteState.softDelete` 또는 `restore`가 반환한 새 상태를 적용합니다. 빈 값이면 변경하지 않습니다. 조회 시에는 Querydsl로 필요한 열을 직접 읽습니다.
+- [JPA](../spring/example/storage/jpa/src/notes/java/example/storage/jpa/JpaNoteStore.java)는 1.6.0 후보부터 상태와 시각을 조건으로 한 번에 갱신합니다. [낙관적 잠금](optimistic-lock.md)을 사용하면 기대 버전도 함께 확인합니다. 조회 시에는 Querydsl로 필요한 열을 직접 읽습니다.
 
 [공통 계약 테스트](../spring/example/core/application/src/notesTest/java/example/SoftDeleteContractTest.java)는 세 저장 방식에서 복구, 롤백, 다른 트랜잭션의 삭제, 번호와 커서 페이징을 검증합니다. 예제의 업무용 `workflow_item`과 HTTP API에는 변경이 없습니다.
