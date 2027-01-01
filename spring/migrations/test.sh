@@ -68,11 +68,17 @@ dump_schema() {
     sed -E '/^\\(un)?restrict /d' "$scratch/schema.raw" > "$1"
 }
 dump_schema "$scratch/upgraded"
+sql -c "INSERT INTO example_tenant_note (tenant_id,id,topic,created_by,updated_by)
+ VALUES ('00000000-0000-0000-0000-000000000001',1,'one','alice','alice'),
+        ('00000000-0000-0000-0000-000000000002',1,'two','alice','alice')"
+./migrate.sh
+test "$(sql -Atc 'SELECT count(*) FROM example_tenant_note WHERE id=1 AND version=0 AND NOT deleted')" = 2
 # Restore only the random schema allocated for this run.
 sql -c "INSERT INTO workflow_item VALUES ('held','alice','job','j','n','failed',1,CURRENT_TIMESTAMP,true)"
 pg_dump -d "$PGDATABASE" -Fc -n "$schema" --no-owner --no-privileges > "$scratch/data.dump"
 sql -c "DROP SCHEMA $schema CASCADE"
 pg_restore --exit-on-error --single-transaction --no-owner --no-privileges -d "$PGDATABASE" < "$scratch/data.dump"
+test "$(sql -Atc 'SELECT count(DISTINCT tenant_id) FROM example_tenant_note WHERE id=1')" = 2
 test "$(sql -Atc "SELECT retention_hold FROM workflow_item WHERE id='held'")" = t
 test "$(sql -Atc "SELECT current_value FROM workflow_item WHERE id='n'")" = edited
 sql -c "UPDATE workflow_migration SET digest='unexpected' WHERE version=3"

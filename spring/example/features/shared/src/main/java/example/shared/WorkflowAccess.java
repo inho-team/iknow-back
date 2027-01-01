@@ -1,10 +1,12 @@
 package example.shared;
 
 import java.util.Optional;
+import java.util.UUID;
 import org.jspecify.annotations.Nullable;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import run.iknow.back.tenant.TenantScope;
 
 @Component
 @ConditionalOnProperty(name = "example.workflows.enabled", havingValue = "true")
@@ -46,6 +48,25 @@ public class WorkflowAccess {
         }
         if (operation == Operation.REPORT) limits.take("org-jobs", org, 30, 60);
         return new Owner.Organization(id);
+    }
+
+    public TenantScope tenant(HttpHeaders headers, Operation operation) {
+        var account = user(headers);
+        limits.take(operation.scope, account.value(), operation.max, 60);
+        var values = headers.getOrEmpty("X-Organization-Id");
+        if (values.size() != 1 || operation == Operation.REPORT) throw WorkflowFailure.forbidden();
+        var org = new OrganizationId(values.get(0));
+        var acl = organizations.orElseThrow(WorkflowFailure::forbidden);
+        var scope = new TenantScope(UUID.fromString(org.value()), account.value(), (actor, id, access) -> {
+            boolean write = access == TenantScope.Access.WRITE;
+            if ((write && operation == Operation.READ)
+                    || !acl.allowed(account, new OrganizationId(id.toString()), write)) {
+                throw WorkflowFailure.forbidden();
+            }
+            return true;
+        });
+        scope.require(operation == Operation.READ ? TenantScope.Access.READ : TenantScope.Access.WRITE);
+        return scope;
     }
 
     public AccountId user(HttpHeaders headers) {
