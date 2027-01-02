@@ -4,7 +4,9 @@
 
 1.10.0 후보에는 테넌트 모듈을 포함해 총 15개 좌표가 있습니다.
 
-이 절차는 사설 Nexus 배포와 별도로 실행합니다. 공개 저장소에서 파일을 내려받을 수 있으며 사용 조건은 [LICENSE](../LICENSE)를 따릅니다.
+이 절차는 사설 Nexus 배포와 별도로 실행합니다. 기존 공개 배포본(1.3.0, 1.4.0, 1.5.0, 1.9.0)의 POM에는 `Proprietary - internal use only`가 표시됩니다. 해당 배포본의 사용 조건과 체크섬은 변경하지 않습니다.
+
+1.10.0 후보부터 [Apache License 2.0](../LICENSE)을 적용합니다. 서명 전에 `./spring/test-candidate.sh`로 BOM과 플러그인 마커를 포함한 모든 POM의 라이선스 이름과 URL, 각 바이너리·소스·Javadoc JAR의 `META-INF/LICENSE`와 `META-INF/NOTICE`를 검사합니다.
 
 1. `python3 tools/version.py 1.9.0`으로 라이브러리와 소비 예제를 함께 올립니다. 이미 버전을 올렸다면 생략합니다. 업그레이드 안내와 API 후보를 준비하고 [검증 절차](development.md)에 따라 검사합니다.
 2. 깨끗한 작업 디렉터리에서 JDK 17과 Gradle 래퍼로 아래 명령을 실행합니다. GnuPG 설정은 저장소 밖에 둡니다. 기본 설정 디렉터리는 `~/.config/iknow/central`이며 `--config`로 변경할 수 있습니다. 이 디렉터리에는 `gnupg` 키 저장소, `fingerprint` 파일과 소유자만 읽을 수 있는 `signing-pass` 파일이 필요합니다.

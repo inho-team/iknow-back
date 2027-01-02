@@ -12,7 +12,6 @@ EPL 2.0 | GPL2 w/ CPE
 EPL-2.0 | LGPL-2.1-only
 MIT
 MPL 2.0 | EPL 1.0
-Proprietary - internal use only
 Public Domain, per Creative Commons CC0 | BSD-2-Clause
 The Apache License, Version 2.0
 The Apache Software License, Version 2.0

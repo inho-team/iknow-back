@@ -2,6 +2,7 @@
 
 ## 미출시 · 1.10.0 후보
 
+- 소스와 1.10.0 후보부터 [Apache License 2.0](LICENSE)을 적용합니다. 기존 배포본의 조건은 변경하지 않습니다.
 - JDBC, MyBatis, JPA에서 조직별 메모와 재요청을 격리하는 `iknow-back-tenant`를 추가했습니다. [업그레이드 안내](docs/upgrading/1.10.0.md)에 따라 V9를 적용합니다.
 
 ## 1.9.0
