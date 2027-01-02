@@ -53,13 +53,13 @@ subprojects {
         }
         if (name in ['iknow-back-tenant', 'iknow-back-search', 'iknow-back-idempotency', 'iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
             dependencies {
-                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
                 testImplementation 'org.junit.jupiter:junit-jupiter'
                 testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
             }
             tasks.named('test') { useJUnitPlatform() }
         } else dependencies {
-            compileOnly platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+            compileOnly platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
             compileOnly 'org.springframework.boot:spring-boot-autoconfigure'
         }
         if (name == 'iknow-back-security-headers') {
@@ -71,7 +71,7 @@ subprojects {
                 compileOnly 'org.springframework:spring-webmvc'
                 compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
                 compileOnly 'org.slf4j:slf4j-api'
-                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
                 testImplementation 'org.springframework.boot:spring-boot-starter-webmvc'
                 testImplementation 'org.springframework.boot:spring-boot-starter-validation'
                 testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -93,7 +93,7 @@ subprojects {
                 compileOnly 'org.springframework.security:spring-security-web'
                 compileOnly 'com.fasterxml.jackson.core:jackson-annotations'
                 compileOnly 'org.slf4j:slf4j-api'
-                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
+                testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.2.1')
                 testImplementation project(':iknow-back-security-headers')
                 testImplementation 'org.springframework.boot:spring-boot-starter-webflux'
                 testImplementation 'org.springframework.boot:spring-boot-starter-validation'
