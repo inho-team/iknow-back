@@ -66,7 +66,7 @@ Spring MVC 서비스에서 사용하는 Boot BOM과 웹 starter를 유지하고 
 
 ```groovy
 dependencies {
-    implementation platform('run.iknow.back:iknow-back-bom:1.1.0')
+    implementation platform('run.iknow.back:iknow-back-bom:1.9.0')
     runtimeOnly 'run.iknow.back:iknow-back-actuator'
 }
 ```
@@ -118,6 +118,9 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 
 1.1.0 후보는 JDK 21과 Boot 4.1.1, JDK 17과 Boot 4.0.6 조합에서 독립 소비 검사를 통과했습니다. 두 조합 모두 기본 구성에서는 런타임 의존성에 Actuator가 없었고, 선택 구성에서는 starter가 전달됐습니다. 기존 `/health` 계약, 관리 상태의 상세 정보 비공개, `env`와 `configprops`의 HTTP 404, 관리 경로 재정의도 확인했습니다.
 
+<details>
+<summary>기존 사내 Nexus 1.1.0 배포 절차를 확인합니다.</summary>
+
 ## 사내 Nexus에서 사용하기
 
 새 소비 서비스는 Nexus에 배포된 `run.iknow.back:iknow-back-bom:1.1.0`을 사용합니다. 1.1.0은 읽기 저장소에서 받은 파일 14개의 SHA-256이 [발행 체크섬](../spring/SHA256SUMS-1.1.0)과 일치함을 확인했습니다. 운영 문서에서 SSH_USER와 SSH_HOST 값을 받아 터널을 엽니다. 터널을 열어 둔 상태에서 다른 터미널이나 IDE로 Gradle을 실행합니다.
@@ -155,6 +158,8 @@ export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
   shasum -a 256 -c "$manifest"
 )
 ```
+
+</details>
 
 ## 호환성
 

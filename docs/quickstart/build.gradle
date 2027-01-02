@@ -1,0 +1,18 @@
+plugins { id 'application' }
+
+application { mainClass = 'demo.Demo' }
+
+repositories {
+    if (project.hasProperty('candidate')) {
+        maven { url = uri('../../spring/build/repository') }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation platform('org.springframework.boot:spring-boot-dependencies:4.1.1')
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    def version = project.hasProperty('candidate') ? '1.10.0' : '1.9.0'
+    implementation platform("run.iknow.back:iknow-back-bom:$version")
+    implementation 'run.iknow.back:iknow-back-web-mvc'
+}
