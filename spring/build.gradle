@@ -7,7 +7,7 @@ subprojects {
     pluginManager.withPlugin('java') {
         apply from: rootProject.file('example/quality.gradle')
         repositories { mavenCentral() }
-        dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
+        dependencies { compileOnly 'org.jspecify:jspecify:1.0.1' }
     }
     apply plugin: 'maven-publish'
     pluginManager.withPlugin('java') {
