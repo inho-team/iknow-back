@@ -10,6 +10,8 @@ import sys
 from urllib.parse import quote
 from xml.etree import ElementTree
 
+from central import GROUP, ROOT, check_license
+
 gradle_cache = Path(os.environ.get("GRADLE_USER_HOME", Path.home() / ".gradle")) / "caches/modules-2/files-2.1"
 reports = Path("spring/example/core/application/build/audit")
 allowed = set(Path("tools/runtime-licenses.txt").read_text(encoding="utf8").splitlines())
@@ -17,16 +19,18 @@ allowed = set(Path("tools/runtime-licenses.txt").read_text(encoding="utf8").spli
 
 @cache
 def licenses(group, name, version, depth=0):
-    if group == "run.iknow.back":
-        return ["Proprietary - internal use only"]
     if depth > 12 or not all((group, name, version)):
         return []
+    if not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", part) for part in (group, name, version)):
+        return []
+    if group == GROUP:
+        pom = ROOT / "build/repository" / group.replace(".", "/") / name / version / f"{name}-{version}.pom"
+        check_license(ElementTree.parse(pom).getroot(), pom)
+        return ["Apache-2.0"]
     paths = sorted((gradle_cache / group / name / version).glob(f"*/{name}-{version}.pom"))
     if len(paths) == 1:
         pom = ElementTree.parse(paths[0])
     else:
-        if not all(re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.+-]*", item) for item in (group, name, version)):
-            return []
         path = f"{group.replace('.', '/')}/{name}/{version}/{name}-{version}.pom"
         with urlopen("https://repo.maven.apache.org/maven2/" + path, timeout=20) as source:
             pom = ElementTree.parse(source)

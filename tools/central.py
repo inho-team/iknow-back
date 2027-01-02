@@ -12,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[1] / "spring"
 GROUP = "run.iknow.back"
 PLUGIN = GROUP + ".java-conventions"
 LIBS = {"iknow-back-" + name for name in ("actuator", "audit", "clock", "idempotency", "optimistic-lock", "pagination", "search", "security-headers", "soft-delete", "tenant", "web-mvc", "webflux")}
+LICENSE_NAME = "The Apache License, Version 2.0"
+LICENSE_URL = "https://www.apache.org/licenses/LICENSE-2.0.txt"
+
+
+def check_license(root, pom):
+    entries = root.findall("{*}licenses/{*}license")
+    actual = [(entry.findtext("{*}name"), entry.findtext("{*}url")) for entry in entries]
+    if actual != [(LICENSE_NAME, LICENSE_URL)]:
+        raise ValueError(f"Unexpected license in {pom}: {actual!r}")
 
 
 def artifacts(repo, version):
@@ -21,7 +30,8 @@ def artifacts(repo, version):
         stem = repo / group.replace(".", "/") / name / version / f"{name}-{version}"
         pom = Path(str(stem) + ".pom")
         root = ElementTree.parse(pom).getroot()
-        for field in ("name", "description", "url", "licenses/license/name", "licenses/license/url",
+        check_license(root, pom)
+        for field in ("name", "description", "url",
                       "developers/developer/name", "scm/url", "scm/connection"):
             if not root.findtext("/".join("{*}" + part for part in field.split("/"))):
                 raise ValueError(f"{pom} lacks {field}")
@@ -36,7 +46,12 @@ def artifacts(repo, version):
         yield pom
         if name != "iknow-back-bom" and group != PLUGIN:
             for suffix in (".jar", "-sources.jar", "-javadoc.jar"):
-                yield Path(str(stem) + suffix)
+                path = Path(str(stem) + suffix)
+                with ZipFile(path) as jar:
+                    for doc in ("LICENSE", "NOTICE"):
+                        if jar.read("META-INF/" + doc) != (ROOT.parent / doc).read_bytes():
+                            raise ValueError(f"Unexpected {doc} in {path}")
+                yield path
         module = Path(str(stem) + ".module")
         if module.exists():
             yield module
@@ -101,7 +116,7 @@ def verify(manifest):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["bundle", "verify"])
+    parser.add_argument("action", choices=["check", "bundle", "verify"])
     parser.add_argument("version")
     parser.add_argument("--config", type=Path, default=Path.home() / ".config/iknow/central")
     args = parser.parse_args()
@@ -113,4 +128,9 @@ if __name__ == "__main__":
     else:
         if f"version={args.version}" not in (ROOT / "gradle.properties").read_text().splitlines():
             parser.error("Version does not match the project")
-        bundle(args.version, args.config, target)
+        if args.action == "check":
+            for path in artifacts(ROOT / "build/repository", args.version):
+                if not path.is_file() or not path.stat().st_size:
+                    raise ValueError(f"Missing or empty candidate artifact: {path}")
+        else:
+            bundle(args.version, args.config, target)
