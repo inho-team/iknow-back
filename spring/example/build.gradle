@@ -15,7 +15,7 @@ subprojects {
     ext.iknowQualityScript = rootProject.file('quality.gradle')
     apply plugin: 'run.iknow.back.java-conventions'
     plugins.withType(JavaPlugin).configureEach {
-        dependencies { compileOnly 'org.jspecify:jspecify:1.0.0' }
+        dependencies { compileOnly 'org.jspecify:jspecify:1.0.1' }
         tasks.withType(JavaCompile).configureEach {
             options.encoding = 'UTF-8'
             options.release = 17
