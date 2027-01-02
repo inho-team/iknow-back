@@ -1,21 +1,23 @@
 # 변경 기록
 
-## 미출시 · 1.9.0 후보
+## 1.9.0
+
+[Maven Central 배포 파일](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-bom/1.9.0/)의 [체크섬](spring/SHA256SUMS-1.9.0)을 검증했습니다. 1.6.0부터 1.8.0까지의 후보 기능은 1.9.0에 함께 배포했습니다.
 
 - `iknow-back-webflux`를 추가했습니다. WebFlux 서비스에서 MVC와 같은 오류 응답과 요청 ID를 사용하고, 보안 체인의 401·403도 같은 형식으로 쓸 수 있습니다. [사용 안내](docs/webflux.md)
 - `iknow-back-security-headers`가 WebFlux를 지원합니다. Spring Security나 서비스가 정한 헤더는 유지합니다.
 - 이미 보안 헤더를 켠 WebFlux 서비스는 [업그레이드 안내](docs/upgrading/1.9.0.md)를 확인합니다.
 
-## 미출시 · 1.8.0 후보
+### 1.8.0 후보에서 추가한 기능
 
 - `iknow-back-search`를 추가했습니다. 정렬 필드와 시간 범위를 검증하고 검색 조건과 정렬값을 커서에 담습니다. [업그레이드 안내](docs/upgrading/1.8.0.md)를 참고합니다.
 
-## 미출시 · 1.7.0 후보
+### 1.7.0 후보에서 추가한 기능
 
 - `iknow-back-idempotency`를 추가했습니다. JDBC, MyBatis, JPA 예제에서 같은 요청을 반복해도 최초 결과 식별자를 반환합니다. 요청 키가 같고 입력이 다르면 충돌을 반환합니다.
 - V8에서 요청 기록 테이블을 추가합니다. [업그레이드 안내](docs/upgrading/1.7.0.md)를 참고합니다.
 
-## 미출시 · 1.6.0 후보
+### 1.6.0 후보에서 추가한 기능
 
 - `iknow-back-optimistic-lock`을 추가했습니다. JDBC, MyBatis, JPA 예제에서 수정·논리 삭제·복구 시 조회한 버전을 검사할 수 있습니다.
 - 기존 메모는 V7에서 버전 0으로 시작합니다. [업그레이드 안내](docs/upgrading/1.6.0.md)를 참고합니다.

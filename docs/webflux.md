@@ -1,6 +1,6 @@
 # WebFlux 서비스에서 웹 표준 사용하기
 
-`iknow-back-webflux`는 [Spring MVC 모듈](spring.md#오류-응답과-요청-id)과 같은 오류 응답과 요청 ID 계약을 WebFlux에 제공합니다. 보안 헤더는 기존 `iknow-back-security-headers`가 서블릿과 WebFlux를 모두 지원합니다. 1.9.0 후보부터 사용할 수 있습니다.
+`iknow-back-webflux`는 [Spring MVC 모듈](spring.md#오류-응답과-요청-id)과 같은 오류 응답과 요청 ID 계약을 WebFlux에 제공합니다. 보안 헤더는 기존 `iknow-back-security-headers`가 서블릿과 WebFlux를 모두 지원합니다. 1.9.0부터 사용할 수 있습니다.
 
 ```groovy
 dependencies {

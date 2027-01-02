@@ -1,10 +1,10 @@
 # 검색 조건과 복합 커서
 
-`iknow-back-search`는 정렬과 시간 범위를 검증하고 조회 조건이 같은 페이지끼리 연결합니다. [페이징 모듈](pagination.md)을 전이 의존성으로 제공합니다. 1.8.0은 로컬 후보입니다. [후보 저장소](spring.md#후보-버전-검증)를 준비한 뒤 필요한 모듈을 추가합니다.
+`iknow-back-search`는 정렬과 시간 범위를 검증하고 조회 조건이 같은 페이지끼리 연결합니다. [페이징 모듈](pagination.md)을 전이 의존성으로 제공합니다. Maven Central에서 1.9.0 BOM을 사용하고 필요한 모듈을 추가합니다.
 
 ```groovy
 dependencies {
-    implementation platform('run.iknow.back:iknow-back-bom:1.8.0')
+    implementation platform('run.iknow.back:iknow-back-bom:1.9.0')
     implementation 'run.iknow.back:iknow-back-search'
 }
 ```
