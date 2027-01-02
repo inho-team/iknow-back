@@ -15,3 +15,7 @@ JDK 17에서 Spring Boot 4.0.6과 4.1.1을 검증합니다. 지원 하한을 올
 JDK 17의 javap로 바이너리의 공개·보호 선언, 상수, 자동 구성 등록과 iknow 속성을 추출한다. apiBaseline은 spring/api/candidate에 검토용 파일만 생성한다. verifyApi는 최신 정식 기준선과 비교하고 후보 스냅샷도 검증한다. 변경을 허용하려면 major를 올리고 안내의 호환되지 않는 변경 표에 기존 행 전체를 백틱 안에 넣고 교체 예시를 쓴다. 폐기 시 since에 정식 버전과 forRemoval을 명시한다. forRemoval=true는 이전 기준선부터 폐기 상태였고 최소 한 minor가 지난 경우만 허용한다. 시그니처 비교는 동작 변경이나 모든 오버로드 해석 차이를 보장하지 않으므로 이전 앱 실행을 함께 검증한다.
 
 배포 후 확인한 SHA256SUMS-버전과 소스 SHA를 spring/api/버전.commit에 연결하고 python3 tools/api.py baseline 저장소경로 버전으로 정식 스냅샷을 생성한다. 신규 버전의 이전 소비자와 고정 BOM 위치도 점검한다. 이전 스냅샷은 덮어쓰지 않는다.
+
+## 공개 버전 기록
+
+새 버전은 Maven Central에서 공개 파일을 대조한 뒤 실제 빌드한 소스 커밋에 `iknow-back-vX.Y.Z` 태그를 붙입니다. GitHub Release에 해당 커밋, 체크섬 목록, 적용 라이선스와 업그레이드 안내를 연결합니다. 기존 버전에 태그를 소급해서 붙이지 않습니다. 사내 Nexus용 `spring-X.Y.Z` 태그는 그대로 유지합니다.

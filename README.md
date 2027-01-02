@@ -1,5 +1,9 @@
 # iknow-back
 
+[English · Five-minute quickstart](README.en.md) · [한국어 사용법](docs/usage.md) · [Apache-2.0](LICENSE)
+
+Maven Central의 최신 배포본은 [1.9.0](docs/central.md)이며 기존 내부 전용 조건이 적용됩니다. Apache-2.0을 적용한 1.10.0은 로컬에서 시험할 수 있는 후보입니다.
+
 Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니다.
 
 [상용 서비스 도입 로드맵](docs/roadmap.md)
