@@ -6,22 +6,20 @@
 
 | Maven 좌표 | 이전 배포 | 현재 배포 | 동작 |
 | --- | --- | --- | --- |
-| `run.iknow.back:iknow-back-bom` | 1.4.0 | 1.5.0 | 일곱 라이브러리의 버전을 1.5.0으로 맞춥니다. |
-| `run.iknow.back:iknow-back-soft-delete` | 미포함 | 1.5.0 | JDBC, MyBatis, JPA에서 [논리 삭제와 복구](soft-delete.md)를 처리하는 규칙을 제공합니다. |
-| `run.iknow.back:iknow-back-audit` | 1.4.0 | 1.5.0 | JDBC, MyBatis, JPA에서 [등록 정보와 마지막 수정 정보](audit.md)를 관리합니다. |
-| `run.iknow.back:iknow-back-pagination` | 1.4.0 | 1.5.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
-| `run.iknow.back:iknow-back-clock` | 1.4.0 | 1.5.0 | `iknow.clock.enabled=true`이면 `java.time.Clock` 빈을 제공합니다. 서비스가 등록한 시계가 우선합니다. 기본 시간대는 UTC이며 `iknow.clock.zone=Asia/Seoul`처럼 변경할 수 있습니다. |
-| `run.iknow.back:iknow-back-security-headers` | 1.4.0 | 1.5.0 | 서블릿 앱에서 `iknow.security-headers.enabled=true`이면 응답에 `X-Content-Type-Options: nosniff`와 `X-Frame-Options: DENY`를 설정합니다. 서비스가 `iknowSecurityHeaders`라는 빈을 제공하면 그 빈을 사용합니다. |
-| `run.iknow.back:iknow-back-actuator` | 1.4.0 | 1.5.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |
-| `run.iknow.back:iknow-back-web-mvc` | 1.4.0 | 1.5.0 | Spring MVC 앱에서 `iknow.problem-details.enabled=true`이면 오류를 RFC 9457 문제 응답으로 씁니다. `iknow.request-id.enabled=true`이면 요청마다 `X-Request-Id`를 정하고 로그의 MDC `requestId`에 넣습니다. [오류 응답과 요청 ID](#오류-응답과-요청-id) |
+| `run.iknow.back:iknow-back-bom` | 1.5.0 | 1.9.0 | 라이브러리 11개의 버전을 1.9.0으로 맞춥니다. |
+| `run.iknow.back:iknow-back-soft-delete` | 1.5.0 | 1.9.0 | JDBC, MyBatis, JPA에서 [논리 삭제와 복구](soft-delete.md)를 처리하는 규칙을 제공합니다. |
+| `run.iknow.back:iknow-back-audit` | 1.5.0 | 1.9.0 | JDBC, MyBatis, JPA에서 [등록 정보와 마지막 수정 정보](audit.md)를 관리합니다. |
+| `run.iknow.back:iknow-back-pagination` | 1.5.0 | 1.9.0 | [페이지 번호와 커서 조회](pagination.md)에 필요한 요청과 결과 타입을 제공합니다. |
+| `run.iknow.back:iknow-back-clock` | 1.5.0 | 1.9.0 | `iknow.clock.enabled=true`이면 `java.time.Clock` 빈을 제공합니다. 서비스가 등록한 시계가 우선합니다. 기본 시간대는 UTC이며 `iknow.clock.zone=Asia/Seoul`처럼 변경할 수 있습니다. |
+| `run.iknow.back:iknow-back-security-headers` | 1.5.0 | 1.9.0 | 서블릿과 WebFlux 앱에서 `iknow.security-headers.enabled=true`이면 응답에 `X-Content-Type-Options: nosniff`와 `X-Frame-Options: DENY`를 설정합니다. 서비스가 `iknowSecurityHeaders`라는 빈을 제공하면 그 빈을 사용합니다. |
+| `run.iknow.back:iknow-back-actuator` | 1.5.0 | 1.9.0 | Spring Boot Actuator starter를 런타임 의존성으로 제공합니다. |
+| `run.iknow.back:iknow-back-web-mvc` | 1.5.0 | 1.9.0 | Spring MVC 앱에서 `iknow.problem-details.enabled=true`이면 오류를 RFC 9457 문제 응답으로 씁니다. `iknow.request-id.enabled=true`이면 요청마다 `X-Request-Id`를 정하고 로그의 MDC `requestId`에 넣습니다. [오류 응답과 요청 ID](#오류-응답과-요청-id) |
+| `run.iknow.back:iknow-back-webflux` | 미포함 | 1.9.0 | [WebFlux 오류 응답과 요청 ID](webflux.md)를 제공합니다. |
+| `run.iknow.back:iknow-back-search` | 미포함 | 1.9.0 | [검색 조건과 복합 커서](search.md)를 검증합니다. |
+| `run.iknow.back:iknow-back-idempotency` | 미포함 | 1.9.0 | [멱등성](idempotency.md)을 위해 최초 요청의 결과를 기록합니다. |
+| `run.iknow.back:iknow-back-optimistic-lock` | 미포함 | 1.9.0 | [낙관적 잠금](optimistic-lock.md)으로 버전 충돌을 확인합니다. |
 
-1.9.0 후보 BOM에는 WebFlux 앱에 MVC와 같은 오류 응답과 요청 ID를 제공하는 `run.iknow.back:iknow-back-webflux`가 추가됩니다. `iknow-back-security-headers`도 WebFlux를 지원합니다. [WebFlux 사용 안내](webflux.md)와 [1.9.0 업그레이드 안내](upgrading/1.9.0.md)를 참고합니다.
-
-1.8.0 후보 BOM은 [검색과 복합 커서](search.md)를 위한 `run.iknow.back:iknow-back-search`를 관리합니다. [1.8.0 업그레이드 안내](upgrading/1.8.0.md)를 참고합니다.
-
-1.7.0 후보 BOM에는 [멱등성](idempotency.md)을 위한 `run.iknow.back:iknow-back-idempotency`가 추가됩니다. [1.7.0 업그레이드 안내](upgrading/1.7.0.md)를 참고합니다.
-
-1.6.0 후보 BOM에는 [낙관적 잠금](optimistic-lock.md)을 위한 `run.iknow.back:iknow-back-optimistic-lock`이 추가됩니다. [1.6.0 업그레이드 안내](upgrading/1.6.0.md)를 참고합니다.
+[1.9.0 업그레이드 안내](upgrading/1.9.0.md)
 
 [1.5.0 업그레이드 안내](upgrading/1.5.0.md)
 
@@ -87,7 +85,7 @@ management.endpoint.health.show-components=never
 
 ## 후보 버전 검증
 
-BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.5.0은 별도 빌드 두 곳과 Maven Central에서 받은 파일의 체크섬을 비교했습니다. 버전별로 다음 SHA-256 기준을 사용합니다. [Maven Central 배포 절차](central.md)를 참고합니다.
+BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.9.0은 별도 빌드 두 곳과 Maven Central에서 받은 파일의 체크섬을 비교했습니다. 버전별로 다음 SHA-256 기준을 사용합니다. [Maven Central 배포 절차](central.md)를 참고합니다.
 
 | 버전 | 체크섬 기준 | 검증 대상 |
 | --- | --- | --- |
@@ -97,6 +95,7 @@ BOM과 모듈 후보를 로컬 저장소에 발행합니다. 1.5.0은 별도 빌
 | `1.3.0` | [SHA256SUMS-1.3.0](../spring/SHA256SUMS-1.3.0) | 페이징 모듈을 포함한 공개 파일 33개를 검증합니다. |
 | `1.4.0` | [SHA256SUMS-1.4.0](../spring/SHA256SUMS-1.4.0) | 감사 모듈을 포함한 공개 파일 38개를 검증합니다. |
 | `1.5.0` | [SHA256SUMS-1.5.0](../spring/SHA256SUMS-1.5.0) | 논리 삭제 모듈을 포함한 공개 파일 43개를 검증합니다. |
+| `1.9.0` | [SHA256SUMS-1.9.0](../spring/SHA256SUMS-1.9.0) | WebFlux 모듈을 포함한 공개 파일 63개를 검증합니다. |
 
 ```sh
 JAVA_HOME="$(/usr/libexec/java_home -v 17)" \
@@ -125,7 +124,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 "$SSH_USER@$SSH_HOST"
 ```
 
-현재 예제에는 로컬 1.9.0 후보가 필요합니다. 1.5.0 소스에서 Maven Central의 공개 버전을 사용하려면 `-PiknowRepository=https://repo.maven.apache.org/maven2`를 지정합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
+현재 예제에서 Maven Central의 공개 버전을 사용하려면 `-PiknowRepository=https://repo.maven.apache.org/maven2`를 지정합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
 
 ```sh
 export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
