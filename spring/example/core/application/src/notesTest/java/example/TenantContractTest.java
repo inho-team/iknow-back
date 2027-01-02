@@ -3,7 +3,9 @@ package example;
 import static org.junit.jupiter.api.Assertions.*;
 
 import example.domain.Note;
+import example.domain.TenantNoteStore.Query;
 import example.domain.TenantNoteStore.Row;
+import example.domain.TenantNoteStore.Writer;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -43,11 +45,31 @@ class TenantContractTest extends WorkflowDatabaseTest {
             verifyChanges(service, a, b);
             verifyPermissions(service, first, one);
             verifyRollback(service, b, app.getBean(TransactionTemplate.class));
+            verifyPages(service, a, b);
+            var query = new Query(a);
+            var writer = new Writer(a);
             permitted.set(false);
+            assertThrows(SecurityException.class, query::getTenant);
+            assertThrows(SecurityException.class, writer::getTenant);
             assertThrows(SecurityException.class, () -> service.create(a, "same", one));
             assertThrows(SecurityException.class, () -> service.find(a, 1));
             assertThrows(SecurityException.class, () -> service.list(a, 0, 1));
         }
+    }
+
+    private static void verifyPages(TenantNotes service, TenantScope a, TenantScope b) {
+        assertEquals(
+                Status.CREATED,
+                service.create(b, "only-b", new Note(3, "hidden")).status());
+        assertEquals(
+                Status.CREATED, service.create(a, "only-a", new Note(4, "last")).status());
+        assertEquals(List.of(new Row(2, "separate", 0)), service.list(a, 1, 1));
+        assertEquals(List.of(new Row(4, "last", 0)), service.list(a, 2, 1));
+        assertEquals(List.of(new Row(3, "hidden", 0)), service.list(b, 2, 100));
+        assertTrue(service.find(a, 3).isEmpty());
+        assertFalse(service.delete(a, 3, 0));
+        assertThrows(IllegalArgumentException.class, () -> service.list(a, 0, 0));
+        assertThrows(IllegalArgumentException.class, () -> service.list(a, 0, 101));
     }
 
     private static void verifyChanges(TenantNotes service, TenantScope a, TenantScope b) {

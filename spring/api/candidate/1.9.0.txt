@@ -122,9 +122,12 @@ iknow-back-search run.iknow.back.search.TimeRange public java.util.Optional<java
 iknow-back-search run.iknow.back.search.TimeRange public java.util.Optional<java.time.Instant> until();
 iknow-back-search run.iknow.back.search.TimeRange public run.iknow.back.search.TimeRange(java.util.Optional<java.time.Instant>, java.util.Optional<java.time.Instant>);
 iknow-back-search run.iknow.back.search.TimeRange public static run.iknow.back.search.TimeRange all();
+iknow-back-security-headers auto run.iknow.back.headers.ReactiveSecurityHeadersAutoConfiguration
 iknow-back-security-headers auto run.iknow.back.headers.SecurityHeadersAutoConfiguration
 iknow-back-security-headers property iknow.security-headers.enabled
+iknow-back-security-headers public class run.iknow.back.headers.ReactiveSecurityHeadersAutoConfiguration
 iknow-back-security-headers public class run.iknow.back.headers.SecurityHeadersAutoConfiguration
+iknow-back-security-headers run.iknow.back.headers.ReactiveSecurityHeadersAutoConfiguration public run.iknow.back.headers.ReactiveSecurityHeadersAutoConfiguration();
 iknow-back-security-headers run.iknow.back.headers.SecurityHeadersAutoConfiguration public run.iknow.back.headers.SecurityHeadersAutoConfiguration();
 iknow-back-soft-delete public final class run.iknow.back.softdelete.SoftDeleteState extends java.lang.Record
 iknow-back-soft-delete public interface run.iknow.back.softdelete.SoftDeleteStore<ID extends java.lang.Object>
@@ -139,18 +142,6 @@ iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteState public run.ikno
 iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract boolean restore(ID, run.iknow.back.audit.AuditStamp);
 iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract boolean softDelete(ID, run.iknow.back.audit.AuditStamp);
 iknow-back-soft-delete run.iknow.back.softdelete.SoftDeleteStore public abstract java.util.Optional<run.iknow.back.audit.AuditStamp> findDeletionById(ID);
-iknow-back-tenant public final class run.iknow.back.tenant.TenantScope
-iknow-back-tenant public final class run.iknow.back.tenant.TenantScope$Access extends java.lang.Enum<run.iknow.back.tenant.TenantScope$Access>
-iknow-back-tenant public interface run.iknow.back.tenant.TenantScope$Membership
-iknow-back-tenant run.iknow.back.tenant.TenantScope public java.lang.String actor();
-iknow-back-tenant run.iknow.back.tenant.TenantScope public java.lang.String require(run.iknow.back.tenant.TenantScope$Access);
-iknow-back-tenant run.iknow.back.tenant.TenantScope public java.lang.String toString();
-iknow-back-tenant run.iknow.back.tenant.TenantScope public run.iknow.back.tenant.TenantScope(java.util.UUID, java.lang.String, run.iknow.back.tenant.TenantScope$Membership);
-iknow-back-tenant run.iknow.back.tenant.TenantScope$Access public static final run.iknow.back.tenant.TenantScope$Access READ;
-iknow-back-tenant run.iknow.back.tenant.TenantScope$Access public static final run.iknow.back.tenant.TenantScope$Access WRITE;
-iknow-back-tenant run.iknow.back.tenant.TenantScope$Access public static run.iknow.back.tenant.TenantScope$Access valueOf(java.lang.String);
-iknow-back-tenant run.iknow.back.tenant.TenantScope$Access public static run.iknow.back.tenant.TenantScope$Access[] values();
-iknow-back-tenant run.iknow.back.tenant.TenantScope$Membership public abstract boolean allowed(java.lang.String, java.util.UUID, run.iknow.back.tenant.TenantScope$Access);
 iknow-back-web-mvc auto run.iknow.back.web.WebMvcStandardsAutoConfiguration
 iknow-back-web-mvc property iknow.json-limit.bytes
 iknow-back-web-mvc property iknow.json-limit.enabled
@@ -193,6 +184,47 @@ iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public run.iknow.back.web
 iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.boot.context.event.ApplicationEnvironmentPreparedEvent);
 iknow-back-web-mvc run.iknow.back.web.RequestIdLogging public void onApplicationEvent(org.springframework.context.ApplicationEvent);
 iknow-back-web-mvc run.iknow.back.web.WebMvcStandardsAutoConfiguration public run.iknow.back.web.WebMvcStandardsAutoConfiguration();
+iknow-back-webflux auto run.iknow.back.webflux.WebFluxStandardsAutoConfiguration
+iknow-back-webflux property iknow.problem-details.enabled
+iknow-back-webflux property iknow.request-id.enabled
+iknow-back-webflux property iknow.request-id.trust-incoming
+iknow-back-webflux public class run.iknow.back.webflux.ProblemResponseWriter
+iknow-back-webflux public class run.iknow.back.webflux.ProblemSecurityHandler implements org.springframework.security.web.server.ServerAuthenticationEntryPoint,org.springframework.security.web.server.authorization.ServerAccessDeniedHandler
+iknow-back-webflux public class run.iknow.back.webflux.ReactiveProblemDetailsHandler extends org.springframework.web.reactive.result.method.annotation.ResponseEntityExceptionHandler
+iknow-back-webflux public class run.iknow.back.webflux.ReactiveRequestIdFilter implements org.springframework.web.server.WebFilter,org.springframework.core.Ordered
+iknow-back-webflux public class run.iknow.back.webflux.WebFluxStandardsAutoConfiguration
+iknow-back-webflux public final class run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField extends java.lang.Record
+iknow-back-webflux run.iknow.back.webflux.ProblemResponseWriter public reactor.core.publisher.Mono<java.lang.Void> write(org.springframework.web.server.ServerWebExchange, run.iknow.back.web.ApiException);
+iknow-back-webflux run.iknow.back.webflux.ProblemResponseWriter public run.iknow.back.webflux.ProblemResponseWriter(org.springframework.http.codec.ServerCodecConfigurer);
+iknow-back-webflux run.iknow.back.webflux.ProblemSecurityHandler public reactor.core.publisher.Mono<java.lang.Void> commence(org.springframework.web.server.ServerWebExchange, org.springframework.security.core.AuthenticationException);
+iknow-back-webflux run.iknow.back.webflux.ProblemSecurityHandler public reactor.core.publisher.Mono<java.lang.Void> handle(org.springframework.web.server.ServerWebExchange, org.springframework.security.access.AccessDeniedException);
+iknow-back-webflux run.iknow.back.webflux.ProblemSecurityHandler public run.iknow.back.webflux.ProblemSecurityHandler(run.iknow.back.webflux.ProblemResponseWriter);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler protected reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleExceptionInternal(java.lang.Exception, java.lang.Object, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler protected reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleHandlerMethodValidationException(org.springframework.web.method.annotation.HandlerMethodValidationException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler protected reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleServerErrorException(org.springframework.web.server.ServerErrorException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler protected reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleServerWebInputException(org.springframework.web.server.ServerWebInputException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler protected reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleWebExchangeBindException(org.springframework.web.bind.support.WebExchangeBindException, org.springframework.http.HttpHeaders, org.springframework.http.HttpStatusCode, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleApiException(run.iknow.back.web.ApiException, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleBufferLimit(org.springframework.core.io.buffer.DataBufferLimitException, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleDecoding(org.springframework.core.codec.DecodingException, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public reactor.core.publisher.Mono<org.springframework.http.ResponseEntity<java.lang.Object>> handleUnexpected(java.lang.Exception, org.springframework.web.server.ServerWebExchange);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public run.iknow.back.webflux.ReactiveProblemDetailsHandler();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public static final java.lang.String INTERNAL_ERROR = "INTERNAL_ERROR";
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler public static final java.lang.String VALIDATION_FAILED = "VALIDATION_FAILED";
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public final boolean equals(java.lang.Object);
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public final int hashCode();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public final java.lang.String toString();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public java.lang.String code();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public java.lang.String field();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public java.lang.String message();
+iknow-back-webflux run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField public run.iknow.back.webflux.ReactiveProblemDetailsHandler$ProblemField(java.lang.String, java.lang.String, java.lang.String);
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public int getOrder();
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public reactor.core.publisher.Mono<java.lang.Void> filter(org.springframework.web.server.ServerWebExchange, org.springframework.web.server.WebFilterChain);
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public run.iknow.back.webflux.ReactiveRequestIdFilter(boolean);
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public static final java.lang.String ATTRIBUTE;
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public static final java.lang.String CONTEXT_KEY = "requestId";
+iknow-back-webflux run.iknow.back.webflux.ReactiveRequestIdFilter public static final java.lang.String HEADER = "X-Request-Id";
+iknow-back-webflux run.iknow.back.webflux.WebFluxStandardsAutoConfiguration public run.iknow.back.webflux.WebFluxStandardsAutoConfiguration();
 module iknow-back-actuator
 module iknow-back-audit
 module iknow-back-clock
@@ -202,5 +234,5 @@ module iknow-back-pagination
 module iknow-back-search
 module iknow-back-security-headers
 module iknow-back-soft-delete
-module iknow-back-tenant
 module iknow-back-web-mvc
+module iknow-back-webflux

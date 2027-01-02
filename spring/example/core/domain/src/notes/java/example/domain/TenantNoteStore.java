@@ -9,32 +9,32 @@ public interface TenantNoteStore {
     record Row(long id, String topic, long version) {}
 
     final class Query {
-        private final String tenant;
+        private final TenantScope scope;
 
         public Query(TenantScope scope) {
-            tenant = scope.require(Access.READ);
+            scope.require(Access.READ);
+            this.scope = scope;
         }
 
         public String getTenant() {
-            return tenant;
+            return scope.require(Access.READ);
         }
     }
 
     final class Writer {
-        private final String tenant;
-        private final String actor;
+        private final TenantScope scope;
 
         public Writer(TenantScope scope) {
-            tenant = scope.require(Access.WRITE);
-            actor = scope.actor();
+            scope.require(Access.WRITE);
+            this.scope = scope;
         }
 
         public String getTenant() {
-            return tenant;
+            return scope.require(Access.WRITE);
         }
 
         public String getActor() {
-            return actor;
+            return scope.actor();
         }
     }
 

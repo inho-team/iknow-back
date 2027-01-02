@@ -8,6 +8,8 @@ Spring Boot 멀티모듈 라이브러리와 독립 소비 예제를 제공합니
 
 [등록자와 수정자를 기록하는 방법](docs/audit.md)
 
+[WebFlux 서비스에서 웹 표준 사용하기](docs/webflux.md)
+
 [논리 삭제와 복구 방법](docs/soft-delete.md)
 
 [검색 조건과 복합 커서 사용하기](docs/search.md)

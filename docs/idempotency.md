@@ -1,10 +1,10 @@
 # JDBC, MyBatis, JPA에서 중복 요청 처리하기
 
-`iknow-back-idempotency`는 같은 데이터베이스에서 요청 기록과 업무 변경을 한 번에 커밋합니다. 1.7.0은 로컬 후보입니다. [후보 저장소](spring.md#후보-버전-검증)에서 의존성을 가져오고 [V8](../spring/migrations/versions/V8__idempotency.sql)을 먼저 적용합니다.
+`iknow-back-idempotency`는 같은 데이터베이스에서 요청 기록과 업무 변경을 한 번에 커밋합니다. Maven Central에서 1.9.0 BOM을 사용하고 [V8](../spring/migrations/versions/V8__idempotency.sql)을 먼저 적용합니다.
 
 ```groovy
 dependencies {
-    implementation platform('run.iknow.back:iknow-back-bom:1.7.0')
+    implementation platform('run.iknow.back:iknow-back-bom:1.9.0')
     implementation 'run.iknow.back:iknow-back-idempotency'
 }
 ```

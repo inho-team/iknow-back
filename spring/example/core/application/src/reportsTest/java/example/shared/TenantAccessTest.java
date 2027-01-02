@@ -24,6 +24,13 @@ class TenantAccessTest {
         headers.set("X-Organization-Id", OrganizationId.generate().value());
         assertThrows(WorkflowFailure.class, () -> access.tenant(headers, WorkflowAccess.Operation.NOTE));
         headers.set("X-Organization-Id", organization.value());
+        assertThrows(WorkflowFailure.class, () -> access.tenant(headers, WorkflowAccess.Operation.REPORT));
+        headers.set("X-Organization-Id", "1-1-1-1-1");
+        assertThrows(WorkflowFailure.class, () -> access.tenant(headers, WorkflowAccess.Operation.READ));
+        headers.set("X-Organization-Id", organization.value());
+        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + "y".repeat(32));
+        assertThrows(WorkflowFailure.class, () -> access.tenant(headers, WorkflowAccess.Operation.NOTE));
+        headers.setBearerAuth("x".repeat(32));
         var unavailable = access(Optional.empty());
         assertThrows(WorkflowFailure.class, () -> unavailable.tenant(headers, WorkflowAccess.Operation.READ));
         var read = access.tenant(headers, WorkflowAccess.Operation.READ);

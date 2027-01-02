@@ -1,1 +1,2 @@
 run.iknow.back.headers.SecurityHeadersAutoConfiguration
+run.iknow.back.headers.ReactiveSecurityHeadersAutoConfiguration

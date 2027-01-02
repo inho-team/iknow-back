@@ -2,11 +2,11 @@
 
 두 사용자가 같은 메모를 읽고 서로 다른 내용을 저장하면 먼저 성공한 변경만 반영합니다. 수정 시각이 같아도 두 번째 요청은 이전 버전을 사용하므로 실패합니다. `iknow-back-optimistic-lock`은 JDK 17과 [감사 정보 모듈](audit.md)을 사용합니다. 데이터베이스 갱신은 저장 어댑터에서 구현합니다.
 
-1.6.0은 로컬 후보 버전입니다. [후보 저장소](spring.md#후보-버전-검증)를 준비하고 다음 의존성을 추가합니다. 공개 인터페이스에 이 타입을 사용하면 `api`로 선언합니다.
+Maven Central에서 1.9.0 BOM을 사용하고 다음 의존성을 추가합니다. 공개 인터페이스에 이 타입을 사용하면 `api`로 선언합니다.
 
 ```groovy
 dependencies {
-    implementation platform('run.iknow.back:iknow-back-bom:1.6.0')
+    implementation platform('run.iknow.back:iknow-back-bom:1.9.0')
     implementation 'run.iknow.back:iknow-back-optimistic-lock'
 }
 ```
