@@ -28,6 +28,7 @@ subprojects {
             api project(':iknow-back-idempotency')
             api project(':iknow-back-clock')
             api project(':iknow-back-pagination')
+            api project(':iknow-back-tenant')
             api project(':iknow-back-search')
             api project(':iknow-back-security-headers')
             api project(':iknow-back-web-mvc')
@@ -50,7 +51,7 @@ subprojects {
         if (name == 'iknow-back-search') {
             dependencies { api project(':iknow-back-pagination') }
         }
-        if (name in ['iknow-back-search', 'iknow-back-idempotency', 'iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
+        if (name in ['iknow-back-tenant', 'iknow-back-search', 'iknow-back-idempotency', 'iknow-back-audit', 'iknow-back-pagination', 'iknow-back-soft-delete', 'iknow-back-optimistic-lock']) {
             dependencies {
                 testImplementation platform('org.springframework.boot:spring-boot-dependencies:4.0.6')
                 testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -122,6 +123,7 @@ subprojects {
                 'iknow-back-optimistic-lock': 'Versioned reads and conditional writes for Java applications.',
                 'iknow-back-soft-delete': 'Audited soft deletion and restoration for Java applications.',
                 'iknow-back-audit': 'Creation and modification metadata for Java applications.',
+                'iknow-back-tenant': 'Explicit tenant access checks and scoped request identities for Java applications.',
                 'iknow-back-search': 'Typed search criteria, sort orders and query-bound cursors for Java applications.',
                 'iknow-back-pagination': 'Numbered and cursor pagination for Java applications.',
                 'iknow-back-clock': 'Spring Boot auto-configuration for an injectable UTC clock.',

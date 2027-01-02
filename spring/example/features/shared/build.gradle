@@ -1,6 +1,7 @@
 plugins { id 'java-library' }
 
 dependencies {
+    api "run.iknow.back:iknow-back-tenant:${providers.gradleProperty('iknowStandardVersion').get()}"
     api "run.iknow.back:iknow-back-web-mvc:${providers.gradleProperty('iknowStandardVersion').get()}"
     implementation platform(rootProject.bootBom)
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'

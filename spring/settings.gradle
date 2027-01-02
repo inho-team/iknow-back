@@ -1,11 +1,12 @@
 rootProject.name = 'iknow-back-spring'
-include 'iknow-back-bom', 'iknow-back-actuator', 'iknow-back-clock', 'iknow-back-audit', 'iknow-back-idempotency', 'iknow-back-optimistic-lock', 'iknow-back-soft-delete', 'iknow-back-search', 'iknow-back-pagination', 'iknow-back-security-headers', 'iknow-back-web-mvc', 'iknow-back-webflux'
+include 'iknow-back-bom', 'iknow-back-actuator', 'iknow-back-clock', 'iknow-back-audit', 'iknow-back-idempotency', 'iknow-back-optimistic-lock', 'iknow-back-soft-delete', 'iknow-back-tenant', 'iknow-back-search', 'iknow-back-pagination', 'iknow-back-security-headers', 'iknow-back-web-mvc', 'iknow-back-webflux'
 
 project(':iknow-back-actuator').projectDir = file('support/actuator')
 project(':iknow-back-idempotency').projectDir = file('support/idempotency')
 project(':iknow-back-optimistic-lock').projectDir = file('support/optimistic-lock')
 project(':iknow-back-soft-delete').projectDir = file('support/soft-delete')
 project(':iknow-back-audit').projectDir = file('support/audit')
+project(':iknow-back-tenant').projectDir = file('support/tenant')
 project(':iknow-back-search').projectDir = file('support/search')
 project(':iknow-back-pagination').projectDir = file('support/pagination')
 project(':iknow-back-clock').projectDir = file('support/clock')

@@ -50,6 +50,7 @@ class LayerBoundaryTest {
                         "example.domain..",
                         "run.iknow.back.audit",
                         "run.iknow.back.pagination",
+                        "run.iknow.back.tenant",
                         "run.iknow.back.search",
                         "run.iknow.back.lock",
                         "run.iknow.back.softdelete")

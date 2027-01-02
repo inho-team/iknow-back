@@ -1,5 +1,9 @@
 # 변경 기록
 
+## 미출시 · 1.10.0 후보
+
+- JDBC, MyBatis, JPA에서 조직별 메모와 재요청을 격리하는 `iknow-back-tenant`를 추가했습니다. [업그레이드 안내](docs/upgrading/1.10.0.md)에 따라 V9를 적용합니다.
+
 ## 1.9.0
 
 [Maven Central 배포 파일](https://repo.maven.apache.org/maven2/run/iknow/back/iknow-back-bom/1.9.0/)의 [체크섬](spring/SHA256SUMS-1.9.0)을 검증했습니다. 1.6.0부터 1.8.0까지의 후보 기능은 1.9.0에 함께 배포했습니다.

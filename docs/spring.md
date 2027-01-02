@@ -19,6 +19,8 @@
 | `run.iknow.back:iknow-back-idempotency` | 미포함 | 1.9.0 | [멱등성](idempotency.md)을 위해 최초 요청의 결과를 기록합니다. |
 | `run.iknow.back:iknow-back-optimistic-lock` | 미포함 | 1.9.0 | [낙관적 잠금](optimistic-lock.md)으로 버전 충돌을 확인합니다. |
 
+1.10.0 후보 BOM은 [테넌트 격리](tenant.md)를 위한 `run.iknow.back:iknow-back-tenant`를 관리합니다. [1.10.0 업그레이드 안내](upgrading/1.10.0.md)를 참고합니다.
+
 [1.9.0 업그레이드 안내](upgrading/1.9.0.md)
 
 [1.5.0 업그레이드 안내](upgrading/1.5.0.md)
@@ -124,7 +126,7 @@ diff -u spring/SHA256SUMS-1.1.0 spring/build/candidate-1.1.0.sha256
 ssh -N -L 127.0.0.1:18081:127.0.0.1:8081 "$SSH_USER@$SSH_HOST"
 ```
 
-현재 예제에서 Maven Central의 공개 버전을 사용하려면 `-PiknowRepository=https://repo.maven.apache.org/maven2`를 지정합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
+현재 예제는 로컬 1.10.0 후보를 사용합니다. 1.9.0 소스에서 Maven Central의 공개 버전을 사용하려면 `-PiknowRepository=https://repo.maven.apache.org/maven2`를 지정합니다. 1.1.0 소비 예제의 `iknowRepository` 속성에는 `http://127.0.0.1:18081/repository/maven-public/`을 지정합니다. 읽기 계정은 Gradle 사용자 속성 `iknowUsername`과 `iknowPassword`로 전달합니다. 인증이 필요한 환경에서는 아래 두 환경 변수로도 지정할 수 있습니다. 네트워크에서 직접 연결하는 저장소에는 HTTPS를 사용합니다.
 
 ```sh
 export ORG_GRADLE_PROJECT_iknowUsername=pkg-reader
